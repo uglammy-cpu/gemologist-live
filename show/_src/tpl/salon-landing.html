@@ -15,7 +15,10 @@ html,body.vetrina{background:var(--paper);color:var(--ink)}
 .phero .sub{font-family:var(--serif);font-style:italic;font-size:clamp(20px,2vw,26px);line-height:1.3;margin:0 0 16px}
 .phero .d{font-size:15.5px;line-height:1.6;color:#3A353C;margin:0 0 18px}
 .langs2{display:flex;gap:6px;flex-wrap:wrap}.langs2 a{font-size:12.5px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;text-decoration:none;color:inherit}.langs2 a.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-.paths{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:22px}
+.paths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:22px}
+.paths>div{display:flex;flex-direction:column}.paths .push{margin-top:auto}
+.share{display:none;flex-wrap:wrap;gap:8px;margin-top:12px}.share.on{display:flex}.share a,.share button{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid var(--edge);border-radius:999px;background:var(--cream);color:var(--ink);font:inherit;font-size:14px;font-weight:600;text-decoration:none;cursor:pointer}
+.pnote{font-size:12.5px!important;color:var(--muted)!important;margin:10px 0 0!important}
 .paths>div{border:1px solid var(--line);border-radius:20px;padding:24px;background:var(--paper)}
 .paths h3{font-family:var(--serif);font-weight:600;font-size:26px;margin:0 0 6px}.paths p{color:#3A353C;font-size:15px;line-height:1.5;margin:0 0 16px}
 .lk{display:flex;gap:8px;flex-wrap:wrap}.lk input{flex:1 1 200px;min-height:48px;border:1px solid var(--edge);border-radius:12px;padding:0 12px;font:inherit;font-size:15px;background:var(--cream)}
@@ -34,25 +37,26 @@ html,body.vetrina{background:var(--paper);color:var(--ink)}
 .dig li,.b2b li{position:relative;padding-inline-start:20px;font-size:15px;line-height:1.5;color:#2E2A31}
 .dig li::before,.b2b li::before{content:"";position:absolute;inset-inline-start:2px;top:.6em;width:7px;height:7px;border-radius:50%;background:var(--gold-edge)}
 .soon{font-size:13px;color:var(--muted);margin:14px 0 0}
-.phones{display:flex;gap:16px;justify-content:center;align-items:flex-start}
-.phone{width:min(46%,230px);border-radius:30px;padding:9px;background:#1D1A1F;box-shadow:0 24px 50px rgba(29,26,31,.22)}
-.phone .scr{border-radius:22px;overflow:hidden;aspect-ratio:390/844;background:#fff}
-.phone:nth-child(2){margin-top:44px}
+.mocks{display:flex;gap:18px;justify-content:center;align-items:flex-start}
+.mock{width:min(44%,214px);border-radius:28px;padding:6px;background:#1D1A1F;box-shadow:0 20px 44px rgba(29,26,31,.2)}
+.mock .scr{border-radius:22px;overflow:hidden;aspect-ratio:390/844;background:#fff}.mock .scr picture{display:block;height:100%}.mock .scr img{object-position:top}
+.mock:nth-child(2){margin-top:36px}
 .cap{text-align:center;font-size:12px;color:var(--muted);margin:14px 0 0}
 .b2b{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,60px)}
-.msg{font-family:var(--serif);font-weight:600;font-size:clamp(24px,2.6vw,34px);line-height:1.25}
-.msg span{display:block}.msg span:last-child{color:var(--red-text,var(--red))}
+.bmsg{font-family:var(--serif);font-weight:600;font-size:clamp(24px,2.6vw,34px);line-height:1.25}
+.bmsg span{display:block}.bmsg span:last-child{color:var(--red-text,var(--red))}
 .price{margin:22px 0 18px;padding:14px 16px;border-inline-start:3px solid var(--red);background:var(--cream);border-radius:10px;font-size:15px;line-height:1.5}
 .resp{font-size:13px;color:var(--muted);line-height:1.5;margin:14px 0 0}
 .safe{background:var(--soft);border-radius:14px;padding:14px 16px;font-size:14px;line-height:1.55}
 .ainote2{font-size:11px;line-height:1.4;color:#8a8078;margin:8px 0 0}
 @media (max-width:900px){.steps4{grid-template-columns:repeat(2,minmax(0,1fr))}.sp6{grid-template-columns:1fr 1fr}.dig,.b2b{grid-template-columns:1fr}}
+@media (max-width:980px){.paths{grid-template-columns:1fr}}
 @media (max-width:719px){.phero{grid-template-columns:1fr}.phero .ph{min-height:0;aspect-ratio:4/3}.phero .tx{padding:24px 20px 26px}.paths{grid-template-columns:1fr}.sp6{grid-template-columns:1fr}.sp6 div{padding-inline-end:0}}
 @media (max-width:460px){.steps4{grid-template-columns:1fr}.steps4 .ph{aspect-ratio:4/3}}
 </style></head>
 <body class="vetrina">
 <header class="topv wrap"><div class="col"><div class="brand"><a class="logo" href="{{BASE}}/live" aria-label="Uniqaia"><!--LOGO--></a><small id="tag"></small></div></div></header>
-<main class="wrap"><div class="col pl"><nav class="macro" id="macro"><a class="mac" id="macLive" href="{{BASE}}/live"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5 21 7.5v9l-5.5-3"/></svg><span id="macLiveT">Live Shopping</span></a><a class="mac on" id="macSalon" aria-current="page" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10l-.6 5.2a4.4 4.4 0 0 1-8.8 0z"/><path d="M12 13v7M8.5 21h7"/></svg><span>The Private Salon</span></a></nav><div id="page"></div></div></main>
+<main class="wrap"><div class="col pl"><nav class="macro" id="macro"><a class="mac" id="macLive" href="{{BASE}}/live"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5 21 7.5v9l-5.5-3"/></svg><span id="macLiveT">Live Shopping</span></a><a class="mac on" id="macSalon" aria-current="page" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10l-.6 5.2a4.4 4.4 0 0 1-8.8 0z"/><path d="M12 13v7M8.5 21h7"/></svg><span class="mac-f">The Private Salon</span><span class="mac-s">Private Salon</span></a></nav><div id="page"></div></div></main>
 <footer class="wrap" id="foot"></footer>
 <script>
 {{LKJS}}
@@ -60,7 +64,7 @@ html,body.vetrina{background:var(--paper);color:var(--ink)}
   var CFG = {"url":"{{URL}}","key":"{{KEY}}","base":"{{BASE}}"};
   var ROOT = "{{BASE}}/live";
   var TT = {{T}}, ST = {{SALONT}}, NAMES = { en:"English", it:"Italiano", fr:"Français", ru:"Русский", ar:"العربية" };
-  var IMG = "/show/img/salon/";
+  var IMG = "/show/img/salon/", B2B = "";
   var Q = new URLSearchParams(location.search), $ = function(id){ return document.getElementById(id); };
   var lang = (Q.get("lang") || "").toLowerCase();
   if (!ST[lang]) { try { lang = localStorage.getItem("vetrina-lang") || ""; } catch(e){} }
@@ -70,6 +74,7 @@ html,body.vetrina{background:var(--paper);color:var(--ink)}
   function li(a){ return '<ul>' + a.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join("") + '</ul>'; }
   function draw(){
     var m = ST[lang], t = TT[lang] || TT.en, P2 = t.ps || TT.en.ps, sg = t.tagSocial || ["", "Social", " Shopping"];
+    B2B = ROOT + "private-salon/for-jewelers/?lang=" + lang;
     document.documentElement.lang = lang; document.documentElement.dir = lang === "ar" ? "rtl" : "ltr"; document.title = "The Private Salon · Uniqaia";
     $("tag").innerHTML = '<span class="tl1">' + esc(t.tagLine || t.tag) + '</span><span class="tl2">' + esc(sg[0]) + '<b class="tlive">' + esc(sg[1]) + '</b>' + esc(sg[2]) + '</span>';
     $("macLive").href = ROOT + "?lang=" + lang; $("macLiveT").textContent = t.macLive || "Live Shopping"; $("macro").setAttribute("aria-label", t.macNav || ""); $("macSalon").href = location.pathname + "?lang=" + lang;
@@ -77,19 +82,30 @@ html,body.vetrina{background:var(--paper);color:var(--ink)}
       '<div class="phero"><div class="ph">' + pic("ps-hero", m.heroAlt, true) + '</div><div class="tx"><span class="ey">' + esc(P2.bnEy) + '</span><h1>The Private Salon</h1><p class="sub">' + esc(m.heroT) + '</p><p class="d">' + esc(m.heroTxt) + '</p>'
       + '<div class="langs2">' + Object.keys(ST).map(function(k){ return '<a href="?lang=' + k + '" data-l="' + k + '" class="' + (k === lang ? "on" : "") + '">' + NAMES[k] + '</a>'; }).join("") + '</div></div></div>'
       + '<p class="ainote2">' + esc(t.aiImages || "") + '</p>'
-      + '<div class="paths"><div id="invited"><h3>' + esc(m.invitedT) + '</h3><p>' + esc(m.invitedL) + '</p><div class="lk"><input id="lnk" placeholder="' + esc(m.invitedHelp) + '" aria-label="' + esc(m.invitedHelp) + '"><button class="btn-r" type="button" id="go">' + esc(m.invitedCta) + '</button></div><p id="bad" role="status" style="margin:8px 0 0"></p></div>'
-      + '<div><h3>' + esc(m.jewelerT) + '</h3><p>' + esc(m.jewelerL) + '</p><a class="btn-o" href="#gioiellieri">' + esc(m.jewelerCta) + ' <span aria-hidden="true">↓</span></a></div></div>'
+      + '<div class="paths"><div id="invited"><h3>' + esc(m.invitedT) + '</h3><p>' + esc(m.invitedL) + '</p><div class="lk push"><input id="lnk" placeholder="' + esc(m.invitedHelp) + '" aria-label="' + esc(m.invitedHelp) + '"><button class="btn-o" type="button" id="go">' + esc(m.invitedCta) + '</button></div><p id="bad" role="status" style="margin:8px 0 0"></p></div>'
+      + '<div id="propose"><h3>' + esc(m.proT) + '</h3><p>' + esc(m.proL) + '</p><div class="push"><button class="btn-r" type="button" id="pro">' + esc(m.proCta) + ' <span aria-hidden="true">→</span></button>'
+      + '<div class="share" id="share"><a id="shWa" target="_blank" rel="noopener">WhatsApp</a><a id="shMail">' + esc(m.proMail) + '</a><button type="button" id="shCopy">' + esc(m.proCopy) + '</button><button type="button" id="shNat" hidden>' + esc(m.proShare) + '</button></div>'
+      + '<p class="pnote" id="shMsg" role="status">' + esc(m.proNote) + '</p></div></div>'
+      + '<div><h3>' + esc(m.jewelerT) + '</h3><p>' + esc(m.jewelerL) + '</p><div class="push"><a class="btn-o" href="' + B2B + '">' + esc(m.jewelerCta) + ' <span aria-hidden="true">→</span></a></div></div></div>'
       + '<section><span class="ey">The Private Salon</span><h2>' + esc(m.howT) + '</h2><div class="steps4">' + m.steps.map(function(s, i){
           return '<figure><div class="ph">' + pic(["ps-welcome", "ps-seller", "ps-detail", "ps-gift"][i], m.stepAlt[i]) + '</div><figcaption><i>0' + (i + 1) + '</i><b>' + esc(s[0]) + '</b><p>' + esc(s[1]) + '</p></figcaption></figure>'; }).join("") + '</div></section>'
       + '<section><h2>' + esc(m.spT) + '</h2><div class="sp6">' + m.sp.map(function(s){ return '<div><b>' + esc(s[0]) + '</b><p>' + esc(s[1]) + '</p></div>'; }).join("") + '</div></section>'
       + '<section class="dig"><div><span class="ey">Uniqaia</span><h2>' + esc(m.dgT) + '</h2><p style="margin:0 0 14px;font-size:15px;color:#3A353C">' + esc(m.dgL) + '</p>' + li(m.dg) + '<p class="soon">' + esc(m.dgSoon) + '</p></div>'
-      + '<div><div class="phones"><div class="phone"><div class="scr">' + pic("app-collezione", m.dgCap) + '</div></div><div class="phone"><div class="scr">' + pic("app-scheda", m.dgCap) + '</div></div></div><p class="cap">' + esc(m.dgCap) + '</p></div></section>'
-      + '<section class="b2b" id="gioiellieri"><div><span class="ey">' + esc(m.b2bT) + '</span><p class="msg">' + m.b2bMsg.map(function(x){ return '<span>' + esc(x) + '</span>'; }).join("") + '</p>'
+      + '<div><div class="mocks"><div class="mock"><div class="scr">' + pic("app-collezione", m.dgCap) + '</div></div><div class="mock"><div class="scr">' + pic("app-scheda", m.dgCap) + '</div></div></div><p class="cap">' + esc(m.dgCap) + '</p></div></section>'
+      + '<section class="b2b" id="gioiellieri"><div><span class="ey">' + esc(m.b2bT) + '</span><p class="bmsg">' + m.b2bMsg.map(function(x){ return '<span>' + esc(x) + '</span>'; }).join("") + '</p>'
       + '<p class="resp">' + esc(m.b2bResp) + '</p></div><div><p style="margin:0 0 12px;font-weight:600">' + esc(m.b2bL) + '</p>' + li(m.b2b) + '<p class="soon">' + esc(m.b2bSoon) + '</p>'
       + '<p class="price">' + esc(m.b2bPrice) + '</p><a class="btn-r" href="' + ROOT + 'join/?lang=' + lang + '#salon">' + esc(m.b2bCta) + ' <span aria-hidden="true">→</span></a></div></section>'
       + '<section><p class="safe">' + esc(m.safety) + '</p></section>';
     $("foot").innerHTML = uqFoot(t);
     Array.prototype.forEach.call(document.querySelectorAll("[data-l]"), function(a){ a.addEventListener("click", function(e){ e.preventDefault(); lang = a.getAttribute("data-l"); try { localStorage.setItem("vetrina-lang", lang); } catch(x){} history.replaceState(null, "", "?lang=" + lang); draw(); }); });
+    // «Proponilo al tuo gioielliere»: nessun dato richiesto; il link porta alla pagina per i gioiellieri (sh=proponi, senza identificativi)
+    var link = ROOT + "private-salon/for-jewelers/?lang=" + lang + "&sh=proponi", msg = m.proMsg + "\n\n" + link;
+    $("shWa").href = "https://wa.me/?text=" + encodeURIComponent(msg);
+    $("shMail").href = "mailto:?subject=" + encodeURIComponent(m.proSubj) + "&body=" + encodeURIComponent(msg);
+    if (navigator.share) $("shNat").hidden = false;
+    $("pro").addEventListener("click", function(){ $("share").classList.add("on"); this.setAttribute("aria-expanded", "true"); });
+    $("shNat").addEventListener("click", function(){ navigator.share({ title: m.proSubj, text: m.proMsg, url: link }).catch(function(){}); });
+    $("shCopy").addEventListener("click", function(){ var ok = function(){ $("shMsg").textContent = m.proCopied; }; if (navigator.clipboard) navigator.clipboard.writeText(msg).then(ok, ok); else ok(); });
     $("go").addEventListener("click", function(){
       var v = $("lnk").value.trim(), k = (v.match(/[?&]i=([a-f0-9]{24})/) || v.match(/^([a-f0-9]{24})$/) || [])[1];
       if (!k) { $("bad").textContent = m.invitedBad; return; }

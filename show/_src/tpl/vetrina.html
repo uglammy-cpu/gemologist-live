@@ -305,6 +305,23 @@ input,select,textarea{border-color:var(--edge);background:var(--cream)}
   .wv3 .wcats nav{flex-direction:column;align-items:flex-start;gap:12px}
   .wv3 .wcats a+a::before{content:none}
 }
+/* 28/11 fase 3: sul telefono il sotto-menu delle dirette è Live adesso · In programma · Vendi con noi, su una riga, senza testi nascosti */
+@media (max-width:719px){
+  .tabs{gap:0;overflow:visible;align-items:center}
+  .tabs .tab[data-to="browse"]{display:none}
+  .tabs .tab{padding:9px 9px;font-size:13.5px}
+  .tabjoin{margin-inline-start:auto!important;position:static!important;padding:7px 12px!important;font-size:12.5px!important;box-shadow:none!important;white-space:nowrap}
+  .tabjoin::before{display:none}
+}
+@media (max-width:359px){ .tabs .tab{padding:9px 6px;font-size:12.5px} .tabjoin{padding:6px 9px!important;font-size:12px!important} }
+/* benvenuto: accessi rapidi sul telefono, badge senza pallino quando non c'è una diretta */
+.wv3 .wquick{display:none;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.wv3 .wq{position:relative;display:block;height:100px;border-radius:14px;overflow:hidden;color:#fff;text-decoration:none;background:#1A1216}
+.wv3 .wq img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.wv3 .wq::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(22,13,16,0) 30%,rgba(22,13,16,.78))}
+.wv3 .wq span{position:absolute;inset-inline-start:12px;bottom:10px;z-index:1;font-size:11.5px;letter-spacing:.14em;font-weight:600;text-transform:uppercase}
+.wv3 .wct .pill svg{width:13px;height:13px;flex:none}
+@media (max-width:900px){ .wv3 .wquick{display:grid} }
 /* 28/11 · finestra di benvenuto con le due esperienze, a pari importanza (brief del redesign, punto 11) */
 .wv3 .whero2{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.5fr);gap:clamp(24px,4vw,64px);align-items:center;padding:clamp(22px,4vh,44px) 0}
 .wv3 .whero2 h1{font-size:clamp(34px,3.6vw,54px)}
@@ -406,7 +423,7 @@ input,select,textarea{border-color:var(--edge);background:var(--cream)}
 </div></header>
 <main class="wrap"><div class="col">
   <div class="search" style="display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:999px;padding:10px 16px;margin-top:14px;color:var(--muted);font-size:15px"><span id="searchIc" style="display:flex"></span><input id="q" type="search" style="flex:1;min-width:0;border:0;background:none;outline:none;color:var(--ink);min-height:0;padding:0"></div>
-  <nav class="macro" id="macro"><a class="mac on" id="macLive" aria-current="page" href="{{BASE}}/live"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5 21 7.5v9l-5.5-3"/></svg><span data-t="macLive"></span></a><a class="mac" id="macSalon" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10l-.6 5.2a4.4 4.4 0 0 1-8.8 0z"/><path d="M12 13v7M8.5 21h7"/></svg><span data-t="macSalon"></span></a></nav>
+  <nav class="macro" id="macro"><a class="mac on" id="macLive" aria-current="page" href="{{BASE}}/live"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5 21 7.5v9l-5.5-3"/></svg><span data-t="macLive"></span></a><a class="mac" id="macSalon" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10l-.6 5.2a4.4 4.4 0 0 1-8.8 0z"/><path d="M12 13v7M8.5 21h7"/></svg><span class="mac-f" data-t="macSalon"></span><span class="mac-s" data-t="macSalonS"></span></a></nav>
   <nav class="tabs" id="tabs">
     <button class="tab on" type="button" data-to="live"><i class="livedot"></i><span data-t="tabLive"></span><span class="n" id="nLive" hidden>0</span></button>
     <button class="tab" type="button" data-to="soon" data-t="tabSoon"></button>
@@ -457,6 +474,8 @@ input,select,textarea{border-color:var(--edge);background:var(--cream)}
   function subOf(k){ var s = subLive(k); return s ? (s[lang] || s.en || "") : ""; }
   // titolo dell'evento al posto di quello della slide, fino alla stessa data (la categoria resta quella di HOME.slides)
   function titleOf(k){ var s = subLive(k); return (s && s.title) ? (s.title[lang] || s.title.en || "") : ""; }
+  // 28/11 fase 3: «Una nuova esperienza Uniqaia» sopra il banner del Private Salon; dopo il lancio si spegne mettendo false
+  var PS_NEW = true;
   function vimg(u){ return (IMGV && u && !/^data:/.test(u) && u.indexOf("?") < 0 && /\/img\/(tiles|cat|slides|salon)\//.test(u)) ? u + "?v=" + IMGV : u; }
   if (PAGECAT) state.cat = PAGECAT;
   function catPageUrl(slug){ return CFG.base + "/live/c/" + CATPAGES[slug] + "/?lang=" + lang; }
@@ -521,7 +540,7 @@ input,select,textarea{border-color:var(--edge);background:var(--cream)}
     $("macSalon").href = CFG.base + "/live/private-salon/?lang=" + lang; $("macro").setAttribute("aria-label", t.macNav || "");
     var P2 = t.ps || TT.en.ps, pic = function(n, alt, eager){ return '<picture><source type="image/webp" srcset="' + vimg(CFG.base + "/show/img/salon/" + n + ".webp") + '"><img src="' + vimg(CFG.base + "/show/img/salon/" + n + ".jpg") + '" alt="' + esc(alt) + '"' + (eager ? '' : ' loading="lazy"') + ' decoding="async"></picture>'; };
     $("psBanner").hidden = !!PAGECAT;
-    $("psBanner").innerHTML = '<div class="ph">' + pic("ps-hero", P2.bnAlt) + '</div><div class="tx"><span class="ey">' + esc(P2.bnEy) + '</span><h2>The Private Salon</h2><p class="sub">' + esc(P2.bnSub) + '</p><p class="d">' + esc(P2.bnTxt) + '</p>'
+    $("psBanner").innerHTML = '<div class="ph">' + pic("ps-hero", P2.bnAlt) + '</div><div class="tx">' + (PS_NEW ? '<span class="ey">' + esc(P2.bnEy) + '</span>' : '') + '<h2>The Private Salon</h2><p class="sub">' + esc(P2.bnSub) + '</p><p class="d">' + esc(P2.bnTxt) + '</p>'
       + '<a class="go" href="' + CFG.base + "/live/private-salon/?lang=" + lang + '">' + esc(P2.bnCta) + ' <span aria-hidden="true">→</span></a><p class="note">' + esc(P2.bnNote) + '</p><p class="note" style="font-size:11px;margin-top:8px">' + esc(t.aiImages || "") + '</p></div>';
     $("cta").innerHTML = '<h2>' + esc(P2.s2T) + '</h2><p class="s2sub">' + esc(P2.s2Sub) + '</p><div class="s2g">'
       + '<article class="s2c"><div class="ph">' + pic("live-seller", P2.s2LiveAlt) + '</div><div class="b"><span class="ey">Live Shopping</span><b>' + esc(P2.s2LiveL) + '</b><ul>' + P2.s2Live.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join("") + '</ul></div></article>'
@@ -534,6 +553,7 @@ input,select,textarea{border-color:var(--edge);background:var(--cream)}
     $("emptySoon").innerHTML = '<b>' + esc(t.emptySoonT) + '</b>' + esc(t.emptySoon);
   }
   function renderLive(){
+    var wp = $("wLivePill"); if (wp) wp.innerHTML = wPill();
     var g = $("gridLive"); g.innerHTML = "";
     var rows = state.shows.filter(function(s){ return s.status === "live" && state.jewelers[s.jeweler_id] && inCat(s); });
     rows.forEach(function(s){
@@ -869,6 +889,8 @@ input,select,textarea{border-color:var(--edge);background:var(--cream)}
     if (a) a.innerHTML = o ? '<a class="woffer" href="' + href + '"><span class="wotag">' + esc(t.woTag || TT.en.woTag) + '</span><b>' + esc(woFill("woMain", o)).replace(esc(eurW(o.active ? o.first_cents : o.preview_cents)), function(m){ return '<em>' + m + '</em>'; }) + '</b>' + (woUntil(o) ? '<small>' + esc(woUntil(o).trim()) + '</small>' : "") + '</a>' : "";
     if (c) c.innerHTML = o ? '<div class="cwo"><b>' + esc(woFill("woLine", o)) + '</b>' + (woUntil(o) ? '<small>' + esc(woUntil(o).trim()) + '</small>' : "") + '</div>' : "";
   }
+  // 28/11 fase 3: il pallino rosso solo se una diretta è davvero in corso; altrimenti «In programma», senza pallino
+  function wPill(){ var P2 = t.ps || TT.en.ps, on = state.shows.some(function(s){ return s.status === "live"; }); return on ? '<i></i>' + esc(P2.wLiveEy) : esc(t.tabSoon || ""); }
   function renderWelcome(){
     var w = $("welcome"), W = t.wel || TT.en.wel, n = WCATS.length, two = function(x){ return (x < 10 ? "0" : "") + x; };
     if (state.wTimer) clearInterval(state.wTimer);
@@ -877,21 +899,22 @@ input,select,textarea{border-color:var(--edge);background:var(--cream)}
     var P2 = t.ps || TT.en.ps, psu = CFG.base + "/live/private-salon/?lang=" + lang;
     w.innerHTML = '<div class="wv3"><header class="wtop"><div class="wlogo"><span class="logo">' + $("logoTpl").innerHTML + '</span><small>' + tagHtml() + '</small></div>'
       + '<div class="wright"><span class="wnew">' + esc(W.top) + '</span><div class="wlang">' + ["it", "en", "fr", "ar", "ru"].map(function(l){ return '<button type="button" data-l="' + l + '"' + (l === lang ? ' class="on"' : '') + '>' + l.toUpperCase() + '</button>'; }).join("") + '</div></div></header>'
-      + '<section class="whero2"><div class="wtxt"><p class="weyebrow">' + esc(P2.ftTag || W.eyebrow) + '</p><h1>' + esc(P2.wH) + '</h1><p class="wlead">' + esc(P2.wSub) + '</p>'
+      + '<section class="whero2"><div class="wtxt"><p class="weyebrow">' + esc(P2.ftTag || W.eyebrow) + '</p><h1>' + esc(P2.wH) + '</h1><p class="wlead">' + esc(P2.wSub) + '</p>' + '<div class="wquick"><a class="wq" href="#" id="wqLive"><img alt="" src="' + vimg(CFG.base + "/show/img/cat/" + WCATS[0] + ".jpg") + '"><span>' + esc(t.macLive) + '</span></a><a class="wq" href="' + psu + '"><img alt="" src="' + vimg(CFG.base + "/show/img/salon/ps-welcome.jpg") + '"><span>' + esc(t.macSalonS) + '</span></a></div>'
       + '<div class="wbtns"><a class="wbtn out" href="' + CFG.base + '/live/join?lang=' + lang + '">' + esc(t.sellBtn) + WICO.arr + '</a></div><div id="wOffer"></div>'
       + '<div class="wfeat"><div>' + WICO.star + '<span>' + esc(W.f1) + '</span></div><div>' + WICO.chat + '<span>' + esc(W.f2) + '</span></div><div>' + WICO.cart + '<span>' + esc(W.f3) + '</span></div></div></div>'
       + '<div class="wduo"><div class="wcol"><span class="wlab">' + esc(P2.wLiveT) + '</span><div class="wcardx">' + WCATS.map(function(s, k){ return '<img alt="" src="' + vimg(CFG.base + "/show/img/cat/" + s + ".jpg") + '"' + (k === 0 ? ' class="on"' : '') + '>'; }).join("")
-      + '<div class="wct"><div class="row"><span class="ed">UNIQAIA<br>' + esc(W.edit) + '</span><span class="pill"><i></i>' + esc(P2.wLiveEy) + '</span></div>'
+      + '<div class="wct"><div class="row"><span class="ed">UNIQAIA<br>' + esc(W.edit) + '</span><span class="pill" id="wLivePill">' + wPill() + '</span></div>'
       + '<div class="row bot"><div><b>' + esc(W.c1) + '</b><em' + (lang === "it" ? ' class="big"' : '') + '>' + esc(W.c2) + '</em><span class="cn" id="wCn">' + esc(tileName(WCATS[0])) + '</span></div><span class="cnt" id="wCnt">01 / ' + two(n) + '</span></div></div></div>'
       + '<button type="button" class="wbtn red" id="wGo">' + esc(P2.wLiveCta) + WICO.arr + '</button></div>'
       + '<div class="wcol"><span class="wlab">The Private Salon</span><a class="wcardx wsal" href="' + psu + '"><picture><source type="image/webp" srcset="' + vimg(CFG.base + "/show/img/salon/ps-welcome.webp") + '"><img class="on" alt="' + esc(P2.bnAlt) + '" src="' + vimg(CFG.base + "/show/img/salon/ps-welcome.jpg") + '"></picture>'
-      + '<span class="wct"><span class="row"><span class="ed">UNIQAIA<br>THE PRIVATE SALON</span><span class="pill"><i></i>' + esc(P2.wSalEy) + '</span></span>'
+      + '<span class="wct"><span class="row"><span class="ed">UNIQAIA<br>THE PRIVATE SALON</span><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10l-.6 5.2a4.4 4.4 0 0 1-8.8 0z"/><path d="M12 13v7M8.5 21h7"/></svg>' + esc(P2.wSalEy) + '</span></span>'
       + '<span class="row bot"><span><b>The Private Salon</b><em>' + esc(P2.wSalL) + '</em></span></span></span></a>'
       + '<a class="wbtn red" href="' + psu + '">' + esc(P2.wSalCta) + WICO.arr + '</a></div></div></section>'
       + '<footer class="wcats"><span>' + esc(W.cats) + '</span><nav>' + WCATS.map(function(s){ return '<a href="' + catPageUrl(s) + '">' + esc(tileName(s)) + '</a>'; }).join("") + '</nav></footer>'
       + '<p class="wfoot">' + esc(W.foot) + '</p></div>';
     w.hidden = false; document.body.style.overflow = "hidden"; renderOffer();
     $("wGo").addEventListener("click", closeWelcome);
+    $("wqLive").addEventListener("click", function(e){ e.preventDefault(); closeWelcome(); });
     Array.prototype.forEach.call(w.querySelectorAll(".wlang button"), function(b){ b.addEventListener("click", function(){ lang = b.getAttribute("data-l"); try { localStorage.setItem("vetrina-lang", lang); } catch(e){} renderAll(); renderWelcome(); }); });
     var imgs = w.querySelectorAll(".wcardx img"), k = 0;
     state.wTimer = setInterval(function(){ if (w.hidden){ clearInterval(state.wTimer); return; } imgs[k].classList.remove("on"); k = (k + 1) % n; imgs[k].classList.add("on"); $("wCnt").textContent = two(k + 1) + " / " + two(n); $("wCn").textContent = tileName(WCATS[k]); }, 3800);

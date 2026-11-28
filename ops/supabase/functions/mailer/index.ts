@@ -15,6 +15,7 @@
 // Versione 12 (28/11/2026, anteprima del Private Salon, NON pubblicata: serve l'OK di Elena): link personale alla hostess (salon_host),
 // ringraziamento il giorno dopo (salon_thanks) e pezzi salvati dopo 24 ore (salon_wishlist), solo a chi l'ha accettato, con il loro piè di pagina.
 // Francese, russo e arabo da far rivedere a Traduzioni prima della pubblicazione.
+// Versione 13 (28/11/2026, fase 3 del Private Salon, NON pubblicata): richiesta di servizi gemmologici (gem_request) all'amministrazione, con reply-to sul seller.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
@@ -52,6 +53,8 @@ const remFootHtml = (lang: string, d: D) => {
   return `Uniqaia · ${esc(f.pre)} ${a(d.off, f.one)} · ${a(d.off_all, f.all)} · ${a(f.url, f.priv)}`;
 };
 // Private Salon (28/11): email alle invitate dopo la serata, solo se l'hanno chiesto. Il link spegne tutte le email automatiche (promemoria e Private Salon).
+const GEMK: Record<string, string> = { private: "consulenza privata", salon: "assistenza gemmologica durante un Private Salon", technical: "presentazione tecnica della collezione",
+  live: "supporto durante una diretta", hosting: "conduzione professionale", onsite: "presenza di persona (su preventivo)" };
 const SALONFOOT: Record<L, { pre: string; all: string; priv: string; url: string }> = {
   it: { pre: "Ricevi questa email perché hai partecipato a un Private Salon su Uniqaia e hai chiesto di ricevere i pezzi salvati.", all: "Non ricevere più promemoria ed email dei Private Salon", priv: "Informativa privacy", url: "https://uniqaia.com/privacy/" },
   en: { pre: "You're receiving this email because you attended a Private Salon on Uniqaia and asked to receive the pieces you saved.", all: "Stop reminders and Private Salon emails", priv: "Privacy notice", url: "https://uniqaia.com/privacy/?lang=en" },
@@ -229,6 +232,10 @@ const TPL: Record<string, Partial<Record<L, T>>> = {
     ru: { s: (d) => `Сохранённые вами украшения: ${d.salon}`, b: (d) => `Здравствуйте!\n\nВот украшения, которые вы сохранили на\u00a0вечере «${d.salon}» с\u00a0${d.seller}:\n\n${d.items}\n\nЧтобы купить их или получить совет, откройте коллекцию: вы покупаете напрямую у\u00a0ювелира.\n\nКоманда Uniqaia`, c: (d) => ({ label: "ОТКРЫТЬ КОЛЛЕКЦИЮ", url: d.url }) },
     ar: { s: (d) => `القطع التي حفظتها: ${d.salon}`, b: (d) => `مرحبًا،\n\nإليك القطع التي حفظتها خلال «${d.salon}» مع ${d.seller}:\n\n${d.items}\n\nلشرائها أو طلب نصيحة، افتحي المجموعة: تشترين مباشرة من الجوهري.\n\nفريق Uniqaia`, c: (d) => ({ label: "افتحي المجموعة", url: d.url }) },
   },
+  // 28/11 · richiesta di servizi gemmologici dal Seller Studio: arriva all'amministrazione (casella seller@), si gestisce dal pannello della gemmologa
+  gem_request: {
+    it: { s: (d) => `Richiesta di servizi gemmologici: ${d.seller}`, b: (d) => `Nuova richiesta dal Seller Studio.\n\nSeller: ${d.seller}${d.email ? " (" + d.email + ")" : ""}\nServizio: ${GEMK[d.kind] ?? d.kind}\n${d.wanted ? "Quando: " + d.wanted + "\n" : ""}\nMessaggio:\n${d.message}\n\nLa gestisci dal pannello, sezione Amministrazione (richiesta n. ${d.id}). Rispondi a questa email per scrivere al seller: nessuna tariffa è pubblicata, il preventivo è su misura.` },
+  },
   ops_alert: {
     it: {
       s: (d) => (d.kind === "resolved" ? `[Uniqaia · risolto] ${d.title}` : `[Uniqaia · ${d.severity}] ${d.title}`).slice(0, 180),
@@ -291,7 +298,7 @@ Deno.serve(async (req) => {
       const res = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: { authorization: `Bearer ${key}`, "content-type": "application/json", "idempotency-key": `uq-mail-${r.id}` },
-        body: JSON.stringify({ from: c.MAIL_FROM || "Uniqaia <seller@uniqaia.com>", to: [r.to_email], reply_to: "seller@uniqaia.com", subject, text, html: html(t.b(d), r.lang, cta, footHtmlFor(r.template, r.lang, d)) }),
+        body: JSON.stringify({ from: c.MAIL_FROM || "Uniqaia <seller@uniqaia.com>", to: [r.to_email], reply_to: r.template === "gem_request" && /^[^@\s]+@[^@\s]+$/.test(d.email || "") ? d.email : "seller@uniqaia.com", subject, text, html: html(t.b(d), r.lang, cta, footHtmlFor(r.template, r.lang, d)) }),
       });
       if (!res.ok) throw new Error(`${res.status} ${(await res.text()).slice(0, 300)}`);
       await sb.from("outbox").update({ status: "sent", subject, sent_at: new Date().toISOString(), attempts: r.attempts + 1 }).eq("id", r.id); sent++;

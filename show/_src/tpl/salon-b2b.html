@@ -1,0 +1,118 @@
+<!doctype html><html lang="it"><head>{{HEAD}}<title>The Private Salon for Jewelers · Uniqaia</title><style>{{CSS}}</style>{{VFONT}}<style>
+{{VTOK}}
+{{LANDCSS}}
+/* 28/11 · The Private Salon per i gioiellieri (/private-salon/for-jewelers/), brief «Phase 3», punti 12 e 13. Pubblica e indicizzata.
+   Stesso design della pagina /private-salon/ (classi riprese da lì). Il simulatore gira solo nel browser: niente salvataggi, niente servizi esterni. */
+.bhero .tx .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.fromc{margin:16px 0 0;padding:12px 16px;border-radius:12px;background:#FFF1E8;border:1px solid #F3C9B5;font-size:14.5px;line-height:1.5}
+.model{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,60px);align-items:start}
+.tools8{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.tools8 div{background:var(--cream);border:1px solid var(--line);border-radius:18px;padding:18px}
+.tools8 b{display:block;font-family:var(--serif);font-weight:600;font-size:19px;margin:0 0 6px}.tools8 p{margin:0;color:#3A353C;font-size:14px;line-height:1.5}
+.how5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;counter-reset:h}
+.how5 div{border-top:2px solid var(--ink);padding-top:12px}.how5 i{font-style:normal;font-family:var(--serif);font-size:15px;color:var(--red-text,var(--red));font-weight:600;letter-spacing:.1em}
+.how5 b{display:block;font-family:var(--serif);font-weight:600;font-size:19px;line-height:1.25;margin:4px 0 6px}.how5 p{margin:0;color:#3A353C;font-size:14px;line-height:1.5}
+.acad9{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:1px solid var(--line);counter-reset:m}
+.acad9 div{padding:14px 14px 14px 0;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:baseline;font-size:15.5px}
+.acad9 i{font-style:normal;font-family:var(--serif);font-weight:600;color:var(--red-text,var(--red));font-size:14px;letter-spacing:.08em}
+.sim{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);background:var(--cream);border:1px solid var(--line);border-radius:24px;padding:clamp(20px,3.4vw,44px);margin-top:6px}
+.sr{display:grid;grid-template-columns:minmax(0,1fr) 108px;gap:4px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.sr label{font-size:14.5px;font-weight:500}.sr .nw{display:flex;align-items:center;gap:4px;justify-content:flex-end;font-size:13px;color:var(--muted)}
+.sr input[type=number]{width:76px;min-height:38px;border:1px solid var(--edge);border-radius:10px;padding:0 8px;font:inherit;font-size:15px;text-align:end;background:#fff}
+.sr input[type=range]{grid-column:1 / -1;width:100%;accent-color:var(--red);margin:4px 0 0}
+.sim details{margin-top:12px}.sim summary{cursor:pointer;font-weight:600;font-size:14px}
+.res{display:flex;flex-direction:column;gap:2px}
+.res .r{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}.res .r b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.res .r.minus b::before{content:"− "}
+.res .tot{margin-top:10px;padding:16px 18px;border-radius:16px;background:#EAF4EE;border:1px solid #BFDCCB}
+.res .tot.neg{background:#FDEEEE;border-color:#EDB4B4}
+.res .tot small{display:block;font-size:13px;color:#3A353C}.res .tot b{display:block;font-family:var(--display);font-weight:800;font-size:clamp(28px,3.4vw,40px);color:#1E5E3E;font-variant-numeric:tabular-nums}
+.res .tot.neg b{color:#B3261E}
+.res .be{margin-top:10px;font-size:14px;line-height:1.5}
+.disc{font-size:12.5px;line-height:1.55;color:var(--muted);margin:16px 0 0}
+.dash{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(20px,4vw,50px);align-items:center}
+.dash .shot{border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 44px rgba(29,26,31,.14)}.dash .shot img{display:block;width:100%;height:auto}
+.subs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.subs div{background:var(--cream);border:1px solid var(--line);border-radius:18px;padding:18px;font-size:15px;line-height:1.45}
+.subs div:first-child{background:var(--ink);color:#fff;border-color:var(--ink)}.subs div:first-child b{font-family:var(--display);font-weight:800;font-size:28px;display:block}
+.faq details{border-bottom:1px solid var(--line);padding:14px 0}.faq summary{cursor:pointer;font-family:var(--serif);font-weight:600;font-size:19px;list-style:none}.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";float:inline-end;color:var(--red-text,var(--red))}.faq details[open] summary::after{content:"−"}.faq p{margin:8px 0 0;color:#3A353C;font-size:15px;line-height:1.55;max-width:52em}
+.endc{text-align:center;background:var(--cream);border:1px solid var(--line);border-radius:24px;padding:clamp(28px,5vw,60px) 20px}
+.endc h2{margin-bottom:10px!important}.endc p{color:#3A353C;font-size:15.5px;margin:0 0 18px}
+@media (max-width:1100px){.how5{grid-template-columns:repeat(3,minmax(0,1fr))}.tools8{grid-template-columns:repeat(2,minmax(0,1fr))}.subs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:860px){.model,.sim,.dash{grid-template-columns:1fr}.acad9{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.how5,.tools8,.subs,.acad9{grid-template-columns:1fr}}
+</style></head>
+<body class="vetrina">
+<header class="topv wrap"><div class="col"><div class="brand"><a class="logo" href="{{BASE}}/live" aria-label="Uniqaia"><!--LOGO--></a><small id="tag"></small></div></div></header>
+<main class="wrap"><div class="col pl"><nav class="macro" id="macro"><a class="mac" id="macLive" href="{{BASE}}/live"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5 21 7.5v9l-5.5-3"/></svg><span id="macLiveT">Live Shopping</span></a><a class="mac on" id="macSalon" aria-current="page" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10l-.6 5.2a4.4 4.4 0 0 1-8.8 0z"/><path d="M12 13v7M8.5 21h7"/></svg><span class="mac-f">The Private Salon</span><span class="mac-s">Private Salon</span></a></nav>
+<div id="page"></div></div></main>
+<footer class="wrap" id="foot"></footer>
+<script>
+{{LKJS}}
+(function(){
+  var CFG = {"url":"{{URL}}","key":"{{KEY}}","base":"{{BASE}}"};
+  var ROOT = "{{BASE}}/live";
+  var TT = {{T}}, BT = {{B2BT}}, NAMES = { en:"English", it:"Italiano", fr:"Français", ru:"Русский", ar:"العربية" }, LOC = { en:"en-GB", it:"it-IT", fr:"fr-FR", ru:"ru-RU", ar:"ar" };
+  var IMG = "/show/img/salon/";
+  var Q = new URLSearchParams(location.search), $ = function(id){ return document.getElementById(id); }, fromClient = Q.get("sh") === "proponi";
+  var lang = (Q.get("lang") || "").toLowerCase();
+  if (!BT[lang]) { try { lang = localStorage.getItem("vetrina-lang") || ""; } catch(e){} }
+  if (!BT[lang]) { var nav = (navigator.language || "en").slice(0, 2).toLowerCase(); lang = BT[nav] ? nav : "en"; }
+  var esc = function(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]; }); };
+  function pic(n, alt, eager){ return '<picture><source type="image/webp" srcset="' + IMG + n + '.webp"><img src="' + IMG + n + '.jpg" alt="' + esc(alt) + '"' + (eager ? '' : ' loading="lazy"') + ' decoding="async"></picture>'; }
+  function li(a){ return '<ul>' + a.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join("") + '</ul>'; }
+  // simulatore: [chiave, etichetta, min, max, passo, valore iniziale, unità]
+  var F = [["ev","sEv",0,12,1,2,""],["gu","sGu",4,15,1,8,""],["cv","sCv",0,80,1,35,"%"],["av","sAv",100,2500,10,400,"€"],["mg","sMg",10,75,1,40,"%"],
+           ["gf","sGf",0,20,0.5,10,"%"],["us","sUs",0,100,5,100,"%"],["ce","sCe",0,500,10,100,"€"],["sb","sSb",0,500,1,149,"€"]];
+  var V = {}, gmTouched = false; F.forEach(function(f){ V[f[0]] = f[5]; }); V.gm = 40;
+  function draw(){
+    var b = BT[lang], t = TT[lang] || TT.en, sg = t.tagSocial || ["", "Social", " Shopping"], apply = ROOT + "join/?lang=" + lang + "#salon";
+    document.documentElement.lang = lang; document.documentElement.dir = lang === "ar" ? "rtl" : "ltr"; document.title = b.title;
+    $("tag").innerHTML = '<span class="tl1">' + esc(t.tagLine || t.tag) + '</span><span class="tl2">' + esc(sg[0]) + '<b class="tlive">' + esc(sg[1]) + '</b>' + esc(sg[2]) + '</span>';
+    $("macLive").href = ROOT + "?lang=" + lang; $("macLiveT").textContent = t.macLive || "Live Shopping"; $("macro").setAttribute("aria-label", t.macNav || ""); $("macSalon").href = ROOT + "private-salon/?lang=" + lang;
+    $("page").innerHTML =
+      (fromClient ? '<p class="fromc">' + esc(b.fromClient) + '</p>' : '')
+      + '<div class="phero bhero"><div class="ph">' + pic("ps-seller", b.heroAlt, true) + '</div><div class="tx"><span class="ey">' + esc(b.eyebrow) + '</span><h1 style="font-size:clamp(32px,3.8vw,52px);line-height:1.08">' + esc(b.h1) + '</h1><p class="d">' + esc(b.lead) + '</p>'
+      + '<div class="acts"><a class="btn-r" href="#metodo">' + esc(b.ctaMethod) + ' <span aria-hidden="true">↓</span></a><a class="btn-o" href="' + apply + '">' + esc(b.ctaApply) + '</a></div>'
+      + '<div class="langs2" style="margin-top:16px">' + Object.keys(BT).map(function(k){ return '<a href="?lang=' + k + (fromClient ? "&sh=proponi" : "") + '" data-l="' + k + '" class="' + (k === lang ? "on" : "") + '">' + NAMES[k] + '</a>'; }).join("") + '</div></div></div>'
+      + '<p class="ainote2">' + esc(t.aiImages || "") + '</p>'
+      + '<section class="model" id="metodo"><div><span class="ey">' + esc(b.modelT) + '</span><p class="bmsg">' + b.model.map(function(x){ return '<span>' + esc(x) + '</span>'; }).join("") + '</p></div>'
+      + '<div class="b2b" style="display:block"><p style="margin:0 0 12px;font-weight:600">' + esc(b.advT) + '</p>' + li(b.adv) + '</div></section>'
+      + '<section><span class="ey">The Private Salon</span><h2>' + esc(b.howT) + '</h2><div class="how5">' + b.how.map(function(h, i){ return '<div><i>0' + (i + 1) + '</i><b>' + esc(h[0]) + '</b><p>' + esc(h[1]) + '</p></div>'; }).join("") + '</div></section>'
+      + '<section><span class="ey">Uniqaia</span><h2>' + esc(b.toolsT) + '</h2><div class="tools8">' + b.tools.map(function(x){ return '<div><b>' + esc(x[0]) + '</b><p>' + esc(x[1]) + '</p></div>'; }).join("") + '</div></section>'
+      + '<section><span class="ey">' + esc(b.acadT) + '</span><h2>' + esc(b.acadT) + '</h2><p style="margin:-6px 0 18px;color:#3A353C;font-size:15.5px;max-width:46em">' + esc(b.acadLead) + '</p><div class="acad9">' + b.acad.map(function(x, i){ return '<div><i>0' + (i + 1) + '</i><span>' + esc(x) + '</span></div>'; }).join("") + '</div></section>'
+      + '<section id="simulatore"><span class="ey">The Private Salon</span><h2>' + esc(b.simT) + '</h2><p style="margin:-6px 0 18px;color:#3A353C;font-size:15.5px">' + esc(b.simSub) + '</p><div class="sim"><div>'
+        + F.map(function(f){ return '<div class="sr"><label for="n_' + f[0] + '">' + esc(b[f[1]]) + '</label><span class="nw"><input type="number" id="n_' + f[0] + '" data-k="' + f[0] + '" min="' + f[2] + '" max="' + f[3] + '" step="' + f[4] + '" value="' + V[f[0]] + '" inputmode="decimal">' + f[6] + '</span>'
+          + '<input type="range" data-k="' + f[0] + '" min="' + f[2] + '" max="' + f[3] + '" step="' + f[4] + '" value="' + V[f[0]] + '" aria-label="' + esc(b[f[1]]) + '"></div>'; }).join("")
+        + '<details><summary>' + esc(b.sAdv) + '</summary><div class="sr"><label for="n_gm">' + esc(b.sGm) + '</label><span class="nw"><input type="number" id="n_gm" data-k="gm" min="0" max="90" step="1" value="' + V.gm + '" inputmode="decimal">%</span>'
+        + '<input type="range" data-k="gm" min="0" max="90" step="1" value="' + V.gm + '" aria-label="' + esc(b.sGm) + '"></div><p class="disc" style="margin-top:6px">' + esc(b.sGmNote) + '</p></details></div>'
+        + '<div><p style="margin:0 0 8px;font-weight:600">' + esc(b.rT) + '</p><div class="res" id="res" aria-live="polite"></div><p class="disc">' + esc(b.disc) + '</p><p class="disc">' + esc(b.simPriv) + '</p></div></div></section>'
+      + '<section class="dash"><div><span class="ey">Seller Studio</span><h2>' + esc(b.dashT) + '</h2><p style="margin:0;color:#3A353C;font-size:15.5px;line-height:1.6">' + esc(b.dashLead) + '</p></div>'
+        + '<figure style="margin:0"><div class="shot">' + pic("studio", b.dashCap) + '</div><figcaption class="cap">' + esc(b.dashCap) + '</figcaption></figure></section>'
+      + '<section><span class="ey">' + esc(b.subT) + '</span><h2>' + esc(b.subT) + '</h2><div class="subs">' + b.sub.map(function(x, i){ return '<div>' + (i === 0 ? '<b>' + esc(x) + '</b>' : esc(x)) + '</div>'; }).join("") + '</div></section>'
+      + '<section class="faq"><h2>' + esc(b.faqT) + '</h2>' + b.faq.map(function(q){ return '<details><summary>' + esc(q[0]) + '</summary><p>' + esc(q[1]) + '</p></details>'; }).join("") + '</section>'
+      + '<section class="endc"><h2>' + esc(b.endT) + '</h2><p>' + esc(b.endTxt) + '</p><a class="btn-r" href="' + apply + '">' + esc(b.endCta) + ' <span aria-hidden="true">→</span></a></section>';
+    $("foot").innerHTML = uqFoot(t);
+    Array.prototype.forEach.call(document.querySelectorAll("[data-l]"), function(a){ a.addEventListener("click", function(e){ e.preventDefault(); lang = a.getAttribute("data-l"); try { localStorage.setItem("vetrina-lang", lang); } catch(x){}
+      history.replaceState(null, "", "?lang=" + lang + (fromClient ? "&sh=proponi" : "")); draw(); }); });
+    Array.prototype.forEach.call(document.querySelectorAll(".sim input"), function(i){ i.addEventListener("input", function(){ var k = i.getAttribute("data-k"), v = parseFloat(String(i.value).replace(",", "."));
+      if (isNaN(v)) return; V[k] = v; if (k === "gm") gmTouched = true; Array.prototype.forEach.call(document.querySelectorAll('.sim [data-k="' + k + '"]'), function(o){ if (o !== i) o.value = v; });
+      if (k === "mg" && !gmTouched) { V.gm = v; Array.prototype.forEach.call(document.querySelectorAll('.sim [data-k="gm"]'), function(o){ o.value = v; }); }
+      calc(); }); });
+    calc();
+  }
+  function eur(x){ var r = Math.round(x * 100) / 100; try { return new Intl.NumberFormat(LOC[lang], { style:"currency", currency:"EUR", minimumFractionDigits: r % 1 ? 2 : 0, maximumFractionDigits: 2, useGrouping: "always" }).format(r); } catch(e){ return r.toFixed(2) + " €"; } }
+  // formule del brief (punto 13): il dono si calcola sul venduto ammissibile, qui uguale al venduto
+  function calc(){
+    var b = BT[lang], gm = gmTouched ? V.gm : V.mg;
+    var sold = V.ev * V.gu * V.cv / 100 * V.av, gross = sold * V.mg / 100, giftN = sold * V.gf / 100, giftC = giftN * V.us / 100 * (1 - gm / 100), evc = V.ev * V.ce, res = gross - giftC - evc - V.sb;
+    var meff = V.mg / 100 - V.gf / 100 * V.us / 100 * (1 - gm / 100), be = meff > 0 ? (evc + V.sb) / meff : null;
+    var r = function(l, v, minus){ return '<div class="r' + (minus ? " minus" : "") + '"><span>' + esc(l) + '</span><b>' + esc(eur(v)) + '</b></div>'; };
+    $("res").innerHTML = r(b.rSold, sold) + r(b.rYear, sold * 12) + r(b.rGross, gross) + r(b.rGiftN, giftN) + r(b.rGiftC, giftC, true) + r(b.rEv, evc, true) + r(b.rSub, V.sb, true)
+      + '<div class="tot' + (res < 0 ? " neg" : "") + '" id="tot"><small>' + esc(b.rRes) + '</small><b>' + esc(eur(res)) + '</b></div>'
+      + '<p class="be">' + (be == null ? esc(b.rNoBe) : esc(b.rBe) + ': <b>' + esc(eur(be)) + '</b>') + '</p>';
+  }
+  draw();
+})();
+</script>
+</body></html>

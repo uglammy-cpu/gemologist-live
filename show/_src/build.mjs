@@ -71,7 +71,8 @@ const LOC = { it: "it-IT", en: "en-GB", fr: "fr-FR", ar: "ar-AE-u-nu-latn", ru: 
 const tpl = (n) => fs.readFileSync(path.join(HERE, "tpl", n), "utf8");
 const parts = { HEAD: tpl("head.txt"), CSS: tpl("css.txt"), LKJS: tpl("lkjs.txt"), ART: tpl("art.txt"), T: tpl("t.txt"),
   // 28/11: testi del Private Salon (5 lingue) e generatore di QR code (vedi qr.js)
-  SALONT: tpl("salon.txt"), ACAD: JSON.stringify(JSON.parse(tpl("academy.txt"))), QR: fs.readFileSync(path.join(HERE, "qr.js"), "utf8"),
+  SALONT: tpl("salon.txt"), ACAD: JSON.stringify(JSON.parse(tpl("academy.txt"))), B2BT: JSON.stringify(JSON.parse(tpl("b2b.txt"))),
+  LANDCSS: tpl("salon-landing.html").split("{{VTOK}}\n")[1].split("</style></head>")[0], QR: fs.readFileSync(path.join(HERE, "qr.js"), "utf8"),
   // 28/11: colori, caratteri e Google Fonts della home, per le pagine del Private Salon (stesso design system)
   VTOK: tpl("vetrina.html").match(/:root\{[\s\S]*?\n\}/)[0], VFONT: tpl("vetrina.html").match(/<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com[^>]*>/)[0],
   // 15/11: crescita dell'audience (Remind Me, accesso spettatori, Share, referral), vedi growth.js
@@ -165,6 +166,7 @@ function render(t, name, runtime) {
     me: { title: "Uniqaia · My account", desc: "Your saved lives, reminders and invitations on Uniqaia.", url: "" },
     salon: { title: "Uniqaia · The Private Salon", desc: "A private jewelry evening, by invitation.", url: "" },
     "salon-landing": { title: "Uniqaia · The Private Salon", desc: "Your home. Your friends. Extraordinary jewelry. La tua casa. Le tue amiche. Gioielli straordinari.", url: cfg.SITE + P + "/private-salon/" },
+    "salon-b2b": { title: "Uniqaia · The Private Salon for Jewelers", desc: "Le tue clienti di oggi. Le tue nuove clienti di domani. Your clients today. Your new clients tomorrow. Private Salon, simulatore e Academy per i gioiellieri.", url: cfg.SITE + P + "/private-salon/for-jewelers/" },
     "salon-seller": { title: "Uniqaia · Private Salon", desc: "Riservato ai venditori.", url: "" },
     profile: { title: "Uniqaia · Scheda del venditore", desc: "Gioielleria o Commerciante di Pietre Preziose selezionato su Uniqaia: specialità, dirette in programma, come acquistare.", url: "" },
   };
@@ -210,6 +212,7 @@ function render(t, name, runtime) {
     ['"/live/" + sl)', '"' + P + '/" + sl + "/")'],
     ["' · /live/' + esc(j.slug)", "' · " + P + "/' + esc(j.slug) + '/'"],
     ["/live/join?lang=", P + "/join/?lang="],
+    ["/live/private-salon/for-jewelers/?lang=", P + "/private-salon/for-jewelers/?lang="],   // 28/11: pagina dei gioiellieri
     ['{{BASE}}/live/join"', "{{BASE}}" + P + '/join/"'],
     ['{{BASE}}/live/me"', "{{BASE}}" + P + '/me/"'],
     ['"/live/me?lang="', '"' + P + '/me/?lang="'],
@@ -468,6 +471,7 @@ self.addEventListener("fetch", function(e){
   if (SALON_ON) {
     write("salon/index.html", noindex(render(t, "salon", {}).replace("<!--LOGO-->", LOGO)));
     write("private-salon/index.html", render(t, "salon-landing", {}).replace("<!--LOGO-->", LOGO));
+    write("private-salon/for-jewelers/index.html", render(t, "salon-b2b", {}).replace("<!--LOGO-->", LOGO));
     write("_salon-seller.html", salonSeller);
   }
   const profile = render(t, "profile", {});
@@ -478,7 +482,7 @@ self.addEventListener("fetch", function(e){
   // Una cartella per ogni venditore noto (indirizzi "veri" con risposta 200); gli altri passano dal 404.html
   for (const s of sellers) { const d = DEMO_SELLERS.includes(s), f = (x) => d ? noindex(x) : x; write(`${s}/index.html`, f(viewer)); write(`${s}/panel/index.html`, f(panel)); write(`${s}/profile/index.html`, f(profile)); if (SALON_ON) write(`${s}/salon/index.html`, salonSeller); }
   // Una pagina per ogni diretta pubblica
-  const urls = [`${t.site}${P}/`, `${t.site}${P}/join/`, ...(SALON_ON ? [`${t.site}${P}/private-salon/`] : []), ...sellers.filter((s) => !DEMO_SELLERS.includes(s)).map((s) => `${t.site}${P}/${s}/profile/`)];
+  const urls = [`${t.site}${P}/`, `${t.site}${P}/join/`, ...(SALON_ON ? [`${t.site}${P}/private-salon/`, `${t.site}${P}/private-salon/for-jewelers/`] : []), ...sellers.filter((s) => !DEMO_SELLERS.includes(s)).map((s) => `${t.site}${P}/${s}/profile/`)];
   for (const [cat, page] of Object.entries(CATPAGES)) { write(`c/${page}/index.html`, vimgHtml(catPageDoc(t, vetFor(cat), cat, page))); urls.push(`${t.site}${P}/c/${page}/`); }
   let nLanding = 0;
   for (const s of DATA.shows) {

@@ -624,7 +624,7 @@ begin
   select * into j from jewelers where id = v;
   -- l'amministrazione la riceve per email (casella seller@) e la gestisce dal pannello della gemmologa
   insert into outbox (template, lang, to_email, data) values ('gem_request', 'it', coalesce(_cfg('ADMIN_EMAIL'), 'seller@uniqaia.com'),
-    jsonb_build_object('seller', j.name, 'kind', x ->> 'kind', 'message', btrim(x ->> 'message'), 'wanted', x ->> 'wanted', 'id', v_id));
+    jsonb_build_object('seller', j.name, 'email', j.contact_email, 'kind', x ->> 'kind', 'message', btrim(x ->> 'message'), 'wanted', x ->> 'wanted', 'id', v_id));
   perform _poke_mailer();
   return v_id;
 end $$;
@@ -641,7 +641,7 @@ create or replace function public.gem_requests_admin(p_token text, p_id bigint d
 begin
   if not exists (select 1 from staff_tokens where token = p_token and role = 'gemologist') then raise exception 'Token non valido'; end if;
   if p_id is not null and p_status in ('new','in_progress','closed') then update gem_requests set status = p_status, updated_at = now() where id = p_id; end if;
-  return coalesce((select jsonb_agg(jsonb_build_object('id', r.id, 'seller', j.name, 'kind', r.kind, 'message', r.message, 'wanted', r.wanted, 'status', r.status,
+  return coalesce((select jsonb_agg(jsonb_build_object('id', r.id, 'seller', j.name, 'email', j.contact_email, 'kind', r.kind, 'message', r.message, 'wanted', r.wanted, 'status', r.status,
       'created_at', r.created_at, 'salon', s.name) order by r.status = 'closed', r.created_at desc)
     from gem_requests r join jewelers j on j.id = r.jeweler_id left join salons s on s.id = r.salon_id), '[]'::jsonb);
 end $$;

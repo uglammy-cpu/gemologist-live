@@ -376,7 +376,9 @@ input,select,textarea{border-color:var(--edge);background:var(--cream)}
 .s2 .s2g{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .s2 .s2c{background:var(--cream);border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
 .s2 .s2c .ph{aspect-ratio:4/3;background:var(--soft)}.s2 .s2c .ph img{width:100%;height:100%;object-fit:cover;display:block}
-.s2 .s2c .b{padding:20px 22px 24px}
+.s2 .s2c .b{padding:20px 22px 24px;display:flex;flex-direction:column;flex:1}
+.s2 .s2tx{font-size:15px;line-height:1.55;color:#3A353C;margin:-4px 0 12px}
+.s2 .s2how{margin-top:auto;padding-top:14px;align-self:flex-start;font-weight:600;font-size:14.5px;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--red)}
 .s2 .s2c b{display:block;font-family:var(--serif);font-weight:600;font-size:22px;line-height:1.25;margin:8px 0 12px}
 .s2 ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
 .s2 li{position:relative;padding-inline-start:18px;font-size:14.5px;line-height:1.5;color:#2E2A31}
@@ -543,9 +545,9 @@ input,select,textarea{border-color:var(--edge);background:var(--cream)}
     $("psBanner").innerHTML = '<div class="ph">' + pic("ps-hero", P2.bnAlt) + '</div><div class="tx">' + (PS_NEW ? '<span class="ey">' + esc(P2.bnEy) + '</span>' : '') + '<h2>The Private Salon</h2><p class="sub">' + esc(P2.bnSub) + '</p><p class="d">' + esc(P2.bnTxt) + '</p>'
       + '<a class="go" href="' + CFG.base + "/live/private-salon/?lang=" + lang + '">' + esc(P2.bnCta) + ' <span aria-hidden="true">→</span></a><p class="note">' + esc(P2.bnNote) + '</p><p class="note" style="font-size:11px;margin-top:8px">' + esc(t.aiImages || "") + '</p></div>';
     $("cta").innerHTML = '<h2>' + esc(P2.s2T) + '</h2><p class="s2sub">' + esc(P2.s2Sub) + '</p><div class="s2g">'
-      + '<article class="s2c"><div class="ph">' + pic("live-seller", P2.s2LiveAlt) + '</div><div class="b"><span class="ey">Live Shopping</span><b>' + esc(P2.s2LiveL) + '</b><ul>' + P2.s2Live.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join("") + '</ul></div></article>'
-      + '<article class="s2c"><div class="ph">' + pic("ps-seller", P2.s2SalonAlt) + '</div><div class="b"><span class="ey">The Private Salon</span><b>' + esc(P2.s2SalonL) + '</b><ul>' + P2.s2Salon.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join("") + '</ul></div></article></div>'
-      + '<div class="s2end"><span class="z">' + esc(P2.s2Zero) + '</span><span class="o">' + esc(P2.s2One) + '</span><span class="p">' + esc(P2.s2Pay) + '</span><div id="ctaWo"></div><a class="go" id="joinLink" href="' + CFG.base + '/live/join?lang=' + lang + '">' + esc(t.sellU) + '</a><span class="p" style="font-size:11px;margin-top:10px">' + esc(t.aiImages || "") + '</span></div>';
+      + '<article class="s2c"><div class="ph">' + pic("live-seller", P2.s2LiveAlt) + '</div><div class="b"><span class="ey">Live Shopping</span><b>' + esc(P2.s2LiveL) + '</b>' + (P2.s2LiveTx ? '<p class="s2tx">' + esc(P2.s2LiveTx) + '</p>' : '') + '<ul>' + P2.s2Live.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join("") + '</ul>' + (P2.s2How ? '<a class="s2how" href="' + CFG.base + '/live/join?lang=' + lang + '">' + esc(P2.s2How) + ' <span aria-hidden="true">→</span></a>' : '') + '</div></article>'
+      + '<article class="s2c"><div class="ph">' + pic("ps-seller", P2.s2SalonAlt) + '</div><div class="b"><span class="ey">The Private Salon</span><b>' + esc(P2.s2SalonL) + '</b>' + (P2.s2SalonTx ? '<p class="s2tx">' + esc(P2.s2SalonTx) + '</p>' : '') + '<ul>' + P2.s2Salon.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join("") + '</ul>' + (P2.s2How ? '<a class="s2how" href="' + CFG.base + '/live/private-salon/for-jewelers/?lang=' + lang + '">' + esc(P2.s2How) + ' <span aria-hidden="true">→</span></a>' : '') + '</div></article></div>'
+      + '<div class="s2end">' + (P2.s2Price ? '<span class="z">' + esc(P2.s2Price) + '</span>' : '') + '<span class="z">' + esc(P2.s2Zero) + '</span><span class="o">' + esc(P2.s2One) + '</span><span class="p">' + esc(P2.s2Pay) + '</span><div id="ctaWo"></div><a class="go" id="joinLink" href="' + CFG.base + '/live/join?lang=' + lang + '">' + esc(P2.sellApply || t.sellU) + '</a><span class="p" style="font-size:11px;margin-top:10px">' + esc(t.aiImages || "") + '</span></div>';
     var jl = $("joinLink"); if (jl) jl.href = CFG.base + "/live/join?lang=" + lang;   // dal 7/11 la sezione dei venditori non c'e' piu'
     renderOffer();
     $("foot").innerHTML = uqFoot(t);   // 7/11, Elena: via «Gioiellerie e gem dealer entrano su invito, dopo verifica.»

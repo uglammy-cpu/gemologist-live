@@ -168,6 +168,7 @@ label input,label select,label textarea{width:100%}
     <section class="card admin" id="admin" hidden>
       <p class="eyebrow">Amministrazione · solo gemmologa</p>
       <div class="grid2"><div><h2 style="font-size:20px">Candidature <span class="count" id="appCount" hidden>0</span></h2><div class="list" id="apps" style="margin-top:8px"><p class="hint">Nessuna candidatura.</p></div></div><div><h2 style="font-size:20px">Venditori attivi</h2><div class="list" id="sellers" style="margin-top:8px"></div></div></div>
+      <div id="gemReq" hidden style="margin-top:18px"><h2 style="font-size:20px">Richieste di servizi gemmologici <span class="count" id="gemCount" hidden>0</span></h2><p class="hint">Arrivano dal Seller Studio del Private Salon, anche per email. Rispondi con un preventivo: nessuna tariffa è pubblicata.</p><div class="list" id="gemList" style="margin-top:8px"></div></div>
       <h2 style="font-size:20px;margin-top:18px">Home page · slide in evidenza</h2>
       <p class="hint">Le slide scorrono in cima alla home, prima delle dirette della settimana. Titolo e sottotitolo in italiano e inglese (le altre lingue usano l'inglese); il link può essere una categoria, un venditore, una diretta o un indirizzo qualsiasi.</p>
       <div class="list" id="hl" style="margin-top:8px"></div>
@@ -1097,8 +1098,24 @@ label input,label select,label textarea{width:100%}
     document.addEventListener("visibilitychange", function(){ if (!document.hidden) loadRequests(); });
   }
 
+  // 28/11 · richieste di servizi gemmologici (Private Salon, fase 3): il riquadro compare solo se la funzione esiste nel database
+  var GEMK = { private:"Consulenza privata", salon:"Assistenza durante un Private Salon", technical:"Presentazione tecnica della collezione", live:"Supporto durante una diretta", hosting:"Conduzione professionale", onsite:"Presenza di persona" };
+  function loadGemReq(id, st){
+    var a = { p_token: CFG.token }; if (id) { a.p_id = id; a.p_status = st; }
+    sb.rpc("gem_requests_admin", a).then(function(r){
+      if (r.error) return; var rows = r.data || [], box = $("gemList"); $("gemReq").hidden = false;
+      var fresh = rows.filter(function(x){ return x.status === "new"; }).length; $("gemCount").hidden = !fresh; $("gemCount").textContent = fresh;
+      box.innerHTML = rows.length ? rows.map(function(x){ return '<div class="app' + (x.status === "new" ? " new" : "") + '"><b style="font-weight:500">' + esc(x.seller) + '</b><span class="meta2">' + esc(GEMK[x.kind] || x.kind) + ' · ' + esc(fmtShort(x.created_at))
+          + (x.wanted ? ' · ' + esc(x.wanted) : '') + (x.salon ? ' · ' + esc(x.salon) : '') + (x.email ? ' · ' + esc(x.email) : '') + '</span><span>' + esc(x.message) + '</span><div class="acts">'
+          + (x.status === "new" ? '<button class="btn sm" type="button" data-gq="' + x.id + '" data-gs="in_progress">Prendi in carico</button>' : '')
+          + (x.status !== "closed" ? '<button class="btn sm" type="button" data-gq="' + x.id + '" data-gs="closed">Chiudi</button>' : '<span class="meta2">chiusa</span>')
+          + (x.email ? '<a class="btn sm" href="mailto:' + esc(x.email) + '?subject=' + encodeURIComponent("Uniqaia · servizi gemmologici") + '">Scrivi</a>' : '') + '</div></div>'; }).join("") : '<p class="hint">Nessuna richiesta.</p>';
+      Array.prototype.forEach.call(box.querySelectorAll("[data-gq]"), function(b){ b.addEventListener("click", function(){ b.disabled = true; loadGemReq(+b.getAttribute("data-gq"), b.getAttribute("data-gs")); }); });
+    });
+  }
   function loadAdmin(){
     $("admin").hidden = false;
+    loadGemReq();
     sb.rpc("list_applications", { p_token: CFG.token }).then(function(r){
       if (r.error) return; var rows = r.data || []; var box = $("apps"); box.innerHTML = "";
       var fresh = rows.filter(function(a){ return a.status === "new"; }).length; $("appCount").hidden = !fresh; $("appCount").textContent = fresh;

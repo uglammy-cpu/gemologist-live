@@ -39,6 +39,7 @@ test("[e2e.home.schede] Le schede Live, In programma, Categorie rispondono", asy
   await expect(schede).toHaveCount(3);   // dal 7/11 senza «Chi trasmette»
   for (const dest of ["soon", "browse", "live"]) {
     const b = page.locator(`#tabs button[data-to="${dest}"]`);
+    if (!(await b.isVisible())) continue;   // 28/11 (brief del Private Salon, fase 3): sul telefono la scheda «Categorie» è nascosta, le categorie restano sotto
     await b.click();
     await expect(b, `la scheda «${dest}» si accende al clic`).toHaveClass(/\bon\b/, { timeout: 5000 });
   }

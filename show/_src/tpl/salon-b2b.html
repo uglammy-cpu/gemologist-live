@@ -32,15 +32,15 @@
 .disc{font-size:12.5px;line-height:1.55;color:var(--muted);margin:16px 0 0}
 .dash{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(20px,4vw,50px);align-items:center}
 .dash .shot{border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 44px rgba(29,26,31,.14)}.dash .shot img{display:block;width:100%;height:auto}
-.subs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.subs div{background:var(--cream);border:1px solid var(--line);border-radius:18px;padding:18px;font-size:15px;line-height:1.45}
-.subs div:first-child{background:var(--ink);color:#fff;border-color:var(--ink)}.subs div:first-child b{font-family:var(--display);font-weight:800;font-size:28px;display:block}
+.bsub{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.bsub div{background:var(--cream);border:1px solid var(--line);border-radius:18px;padding:18px;font-size:15px;line-height:1.45}
+.bsub div:first-child{background:var(--ink);color:#fff;border-color:var(--ink)}.bsub div:first-child b{font-family:var(--display);font-weight:800;font-size:28px;display:block}
 .faq details{border-bottom:1px solid var(--line);padding:14px 0}.faq summary{cursor:pointer;font-family:var(--serif);font-weight:600;font-size:19px;list-style:none}.faq summary::-webkit-details-marker{display:none}
 .faq summary::after{content:"+";float:inline-end;color:var(--red-text,var(--red))}.faq details[open] summary::after{content:"−"}.faq p{margin:8px 0 0;color:#3A353C;font-size:15px;line-height:1.55;max-width:52em}
 .endc{text-align:center;background:var(--cream);border:1px solid var(--line);border-radius:24px;padding:clamp(28px,5vw,60px) 20px}
 .endc h2{margin-bottom:10px!important}.endc p{color:#3A353C;font-size:15.5px;margin:0 0 18px}
-@media (max-width:1100px){.how5{grid-template-columns:repeat(3,minmax(0,1fr))}.tools8{grid-template-columns:repeat(2,minmax(0,1fr))}.subs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:1100px){.how5{grid-template-columns:repeat(3,minmax(0,1fr))}.tools8{grid-template-columns:repeat(2,minmax(0,1fr))}.bsub{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:860px){.model,.sim,.dash{grid-template-columns:1fr}.acad9{grid-template-columns:1fr 1fr}}
-@media (max-width:560px){.how5,.tools8,.subs,.acad9{grid-template-columns:1fr}}
+@media (max-width:560px){.how5,.tools8,.bsub,.acad9{grid-template-columns:1fr}}
 </style></head>
 <body class="vetrina">
 <header class="topv wrap"><div class="col"><div class="brand"><a class="logo" href="{{BASE}}/live" aria-label="Uniqaia"><!--LOGO--></a><small id="tag"></small></div></div></header>
@@ -89,7 +89,7 @@
         + '<div><p style="margin:0 0 8px;font-weight:600">' + esc(b.rT) + '</p><div class="res" id="res" aria-live="polite"></div><p class="disc">' + esc(b.disc) + '</p><p class="disc">' + esc(b.simPriv) + '</p></div></div></section>'
       + '<section class="dash"><div><span class="ey">Seller Studio</span><h2>' + esc(b.dashT) + '</h2><p style="margin:0;color:#3A353C;font-size:15.5px;line-height:1.6">' + esc(b.dashLead) + '</p></div>'
         + '<figure style="margin:0"><div class="shot">' + pic("studio", b.dashCap) + '</div><figcaption class="cap">' + esc(b.dashCap) + '</figcaption></figure></section>'
-      + '<section><span class="ey">' + esc(b.subT) + '</span><h2>' + esc(b.subT) + '</h2><div class="subs">' + b.sub.map(function(x, i){ return '<div>' + (i === 0 ? '<b>' + esc(x) + '</b>' : esc(x)) + '</div>'; }).join("") + '</div></section>'
+      + '<section><span class="ey">' + esc(b.subT) + '</span><h2>' + esc(b.subT) + '</h2><div class="bsub">' + b.sub.map(function(x, i){ return '<div>' + (i === 0 ? '<b>' + esc(x) + '</b>' : esc(x)) + '</div>'; }).join("") + '</div></section>'
       + '<section class="faq"><h2>' + esc(b.faqT) + '</h2>' + b.faq.map(function(q){ return '<details><summary>' + esc(q[0]) + '</summary><p>' + esc(q[1]) + '</p></details>'; }).join("") + '</section>'
       + '<section class="endc"><h2>' + esc(b.endT) + '</h2><p>' + esc(b.endTxt) + '</p><a class="btn-r" href="' + apply + '">' + esc(b.endCta) + ' <span aria-hidden="true">→</span></a></section>';
     $("foot").innerHTML = uqFoot(t);

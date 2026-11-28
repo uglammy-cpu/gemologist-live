@@ -16,6 +16,8 @@
 (function(){
   var CFG = {"url":"{{URL}}","key":"{{KEY}}","base":"{{BASE}}","name":"{{NAME}}","lang":"{{LANG}}"};
   var TT = {{T}};
+  // 28/11 · The Private Salon: testi del blocco «Due modi di vendere» e della scelta dei canali. Restano null (nessun cambiamento) finché build.mjs non gira con UQ_SALON=1.
+  var SALON = null, SROOT = "{{BASE}}/live";
   var CATS = {{CATS}};
   var $ = function(id){ return document.getElementById(id); };
   var QS = new URLSearchParams(location.search);
@@ -292,6 +294,7 @@
       '<div class="price"><b>' + esc(eur(((ST.terms && ST.terms.price_cents) || 14900))) + '</b> ' + esc(t.jPrice) + '</div>' +
       (ST.wo ? '<p class="woline">' + esc(woFill("woLine")) + '</p>' + (woUntil() ? '<p class="woterms">' + esc(woUntil().trim()) + '</p>' : "") : "") +
       (ST.fLeft != null ? '<p class="fdleft">' + esc(ST.fLeft > 0 ? j("fdLeft", { n: ST.fLeft }) : j("fdFull")) + '</p>' : "") +
+      salonBlock() +
       '<section class="jnights" id="serate"></section>' +
       '<section class="acct" id="acct" aria-live="polite"></section>';
     renderAcct(); renderNights();
@@ -407,6 +410,7 @@
       field("jDesc", j("fDesc"), v("description"), { area: 1, req: 1, max: 1500, hint: j("fDescHint") }) +
       field("jShow", t.fShow, v("show_what"), { area: 1, max: 600 }) +
       '<div class="full files">' + file("logo", j("fLogo")) + file("photo1", j("fPhoto1")) + file("photo2", j("fPhoto2")) + '</div>' +
+      chHtml() +
       '<label class="full consent"><input type="checkbox" id="jPrivacy"' + (F.privacy ? " checked" : "") + '><span>' + link("consPrivacy", ST.terms && ST.terms.privacy_url, "consPrivacyLink") + ' *</span></label>' +
       '<label class="full consent"><input type="checkbox" id="jTerms"' + (F.terms ? " checked" : "") + '><span>' + link("consTerms", ST.terms && ST.terms.terms_url, "consTermsLink") + ' *</span></label>' +
       '<label class="full consent"><input type="checkbox" id="jClauses"' + (F.clauses ? " checked" : "") + '><span>' + link("consClauses", ST.terms && ST.terms.terms_url, "consTermsLink") + ' *</span></label>' +
@@ -512,7 +516,11 @@
       announce(); renderAcct();
     });
     var f = $("jForm"); if (!f) return;
-    Array.prototype.forEach.call(f.querySelectorAll(".chip"), function(b){ b.addEventListener("click", function(){
+    // 28/11: canali di vendita (dirette pubbliche e/o Private Salon), almeno uno
+    Array.prototype.forEach.call(f.querySelectorAll(".chip[data-ch]"), function(b){ b.addEventListener("click", function(){
+      var c = b.getAttribute("data-ch"), i = ST.ch.indexOf(c); if (i >= 0 && ST.ch.length === 1) return; if (i >= 0) ST.ch.splice(i, 1); else ST.ch.push(c);
+      b.classList.toggle("on", i < 0); b.setAttribute("aria-pressed", String(i < 0)); }); });
+    Array.prototype.forEach.call(f.querySelectorAll(".chip[data-cat]"), function(b){ b.addEventListener("click", function(){
       var c = b.getAttribute("data-cat"), i = ST.cats.indexOf(c);
       if (i >= 0) ST.cats.splice(i, 1); else if (ST.cats.length < 3) ST.cats.push(c); else { say(j("errCats")); return; }
       b.classList.toggle("on", i < 0); b.setAttribute("aria-pressed", String(i < 0)); say("");
@@ -533,6 +541,15 @@
       });
     }).catch(function(e){ show((e && e.message && !/HTTP|upload/.test(e.message)) ? e.message : j("errGeneric")); });
   }
+  // 28/11 · The Private Salon (solo con SALON): «Due modi di vendere. Una piattaforma.» e scelta dei canali nel modulo
+  function salonBlock(){ if (!SALON) return ""; var s = SALON[lang] || SALON.en;
+    return '<section class="jtwo" id="salon"><h3>' + esc(s.jTwoT) + '</h3><div class="jtwo2"><div><b>' + esc(s.hmLive) + '</b><p>' + esc(s.jTwoLiveL) + '</p></div>'
+      + '<div class="sal"><b>' + esc(s.brand) + '</b><p>' + esc(s.jTwoSalonL) + '</p><a href="' + SROOT + 'private-salon/?lang=' + lang + '">' + esc(s.hmSalonCta) + ' →</a></div></div>'
+      + '<p class="jtwop">' + esc(s.jTwoPrice) + '</p><p class="jtwoo">' + esc(s.jTwoOne) + '</p></section>'; }
+  function chHtml(){ if (!SALON) return ""; var s = SALON[lang] || SALON.en; if (!ST.ch) ST.ch = ["live"];
+    return '<fieldset class="full chips" id="jCh"><legend>' + esc(s.jChannels) + ' *</legend>' + [["live", s.hmLive], ["salon", s.brand]].map(function(c){ var on = ST.ch.indexOf(c[0]) >= 0;
+      return '<button type="button" class="chip' + (on ? " on" : "") + '" aria-pressed="' + on + '" data-ch="' + c[0] + '">' + esc(c[1]) + '</button>'; }).join("")
+      + '<p class="jchn">' + esc(s.jChNote) + '</p></fieldset>'; }
   function submit(){
     collect();
     var F = ST.form, a = ST.me && ST.me.application, pre = (a && a.fields) || ST.inviteData || {};
@@ -551,6 +568,8 @@
     if (ST.invite && !a) p.token = ST.invite;
     ST.busy = true; var b = $("jSend"); if (b) { b.disabled = true; b.textContent = t.sending; }
     rpc("account_submit_application", { p: p }).then(function(){
+      return SALON ? rpc("account_set_channels", { p_channels: ST.ch || ["live"] }).catch(function(){}) : null;   // 28/11: canali scelti
+    }).then(function(){
       ST.busy = false; ST.form = {}; ST.cats = []; ST.files = { draft: null, logo: null, photo1: null, photo2: null }; ST.fileMsg = {}; ST.msg = "";
       return loadMe();
     }).then(function(){ var box = $("acct"); if (box) window.scrollTo({ top: box.getBoundingClientRect().top + window.pageYOffset - 70 }); }, function(e){
@@ -608,6 +627,11 @@
 .chips legend{font-size:13px;color:var(--muted);margin-bottom:6px;padding:0}
 .chip{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:7px 12px;font-size:13.5px;min-height:36px}
 .chip.on{background:var(--gold-ink);color:var(--gold-hi);border-color:var(--gold-ink)}
+/* 28/11 · The Private Salon */
+.jtwo{border:1px solid var(--line);border-radius:18px;padding:18px;margin:18px 0;text-align:start}.jtwo h3{margin-top:0}
+.jtwo2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.jtwo2>div{border-radius:14px;padding:14px;background:var(--soft)}.jtwo2>div.sal{background:#F8F2EB}
+.jtwo2 b{display:block;font-family:var(--display);font-weight:400;font-size:21px;margin-bottom:4px}.jtwo2 p{margin:0 0 6px;font-size:14px;color:var(--muted);line-height:1.45}.jtwo2 a{font-size:14px;font-weight:600;color:inherit}
+.jtwop{font-weight:600;margin:12px 0 2px}.jtwoo{margin:0;font-size:14px;color:var(--muted)}.jchn{flex-basis:100%;margin:4px 0 0;font-size:12.5px;color:var(--muted)}
 .jform textarea{min-height:96px;border-radius:12px;padding:10px 14px;resize:vertical}
 .jform label small{font-size:11.5px;color:var(--muted)}
 .files{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}

@@ -1,0 +1,244 @@
+<!doctype html><html lang="it"><head>{{HEAD}}<title>Private Salon · Pannello · Uniqaia</title><style>{{CSS}}</style><style>
+/* 28/11 · The Private Salon: area del seller (catalogo privato, Salon, hostess, vendite, dono). Si apre con il link del pannello. In italiano, come il pannello. */
+.ps h1{font-family:var(--display);font-weight:400;font-size:32px;margin:14px 0 4px}.ps h2{font-family:var(--display);font-weight:400;font-size:24px;margin:0 0 10px}
+.ps .lead{color:var(--muted);font-size:14.5px;line-height:1.5;margin:0 0 12px}.ps section{border-top:1px solid var(--line);padding:18px 0}
+.tabs2{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.tabs2 button{min-height:42px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--paper);font:inherit;font-size:15px;cursor:pointer}
+.tabs2 button.on{background:var(--gold-ink);color:var(--gold-hi);border-color:var(--gold-ink)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.cd{border:1px solid var(--line);border-radius:16px;padding:14px;cursor:pointer;background:var(--paper);text-align:start;font:inherit;color:inherit}
+.cd b{display:block;font-size:16px;font-weight:500}.cd small{display:block;color:var(--muted);font-size:13px;margin-top:3px}
+.st{display:inline-block;font-size:12px;border-radius:999px;padding:2px 9px;border:1px solid var(--line);margin-top:6px}.st.cancelled{color:#B42318}.st.done{background:var(--soft)}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}.tbl td,.tbl th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:start;vertical-align:top}.tbl th{font-weight:500;color:var(--muted);font-size:12.5px}
+.f2{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px 14px}
+.fl{display:flex;flex-direction:column;gap:5px;font-size:13.5px}.fl input,.fl select,.fl textarea{min-height:42px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;font-size:15px}
+.ck{display:flex;flex-direction:row;gap:10px;align-items:flex-start;font-size:14px;line-height:1.45;cursor:pointer;margin:8px 0}.ck input{width:18px!important;height:18px;min-height:0!important;flex:0 0 18px;margin:2px 0 0;padding:0;accent-color:#1C1406}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.thumb{width:48px;height:48px;border-radius:10px;background:var(--soft) center/cover no-repeat;flex:0 0 48px}
+.pl{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.pl .t{flex:1;min-width:0}.pl .t b{display:block;font-weight:500}.pl .t small{color:var(--muted);font-size:13px}
+.modal2{position:fixed;inset:0;background:rgba(22,24,29,.45);z-index:60;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:20px 10px}
+.modal2>div{background:var(--paper);width:100%;max-width:760px;border-radius:20px;padding:20px}
+.steps{display:flex;gap:6px;margin:0 0 14px;flex-wrap:wrap}.steps span{font-size:12.5px;padding:4px 10px;border-radius:999px;border:1px solid var(--line)}.steps span.on{background:var(--gold-ink);color:var(--gold-hi)}
+.kpi{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.kpi div{background:var(--soft);border-radius:14px;padding:12px}.kpi b{display:block;font-family:var(--display);font-size:26px;font-weight:400}.kpi small{color:var(--muted);font-size:12.5px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row input{flex:1 1 240px;min-height:42px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:inherit;font-size:13px}
+.note{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.5;margin:8px 0}
+.qr{width:150px}.qr svg{width:100%;height:auto;display:block}
+@media print{body *{visibility:hidden}#print,#print *{visibility:visible}#print{position:absolute;inset:0}}
+#print{display:none}@media print{#print{display:grid;grid-template-columns:repeat(3,1fr);gap:8mm;padding:8mm}#print div{text-align:center;font:11pt Helvetica,sans-serif;break-inside:avoid}#print svg{width:40mm;height:40mm}}
+</style></head>
+<body>
+<header class="top wrap"><div class="col"><div class="wordmark">Uniqaia · Private Salon</div></div></header>
+<main class="wrap"><div class="col ps" id="page"><p class="hint" style="padding:40px 0">…</p></div></main>
+<div class="modal2" id="modal" hidden></div><div id="print"></div>
+<script>{{QR}}</script>
+<script>
+(function(){
+  var CFG = {"url":"{{URL}}","key":"{{KEY}}","slug":"{{SLUG}}","token":"{{TOKEN}}","base":"{{BASE}}"};
+  var ROOT = "{{BASE}}/live", SITE = ROOT.replace(/\/$/, "");   // ROOT: radice assoluta del sito, con la barra finale
+  var sb = window.supabase.createClient(CFG.url, CFG.key), $ = function(id){ return document.getElementById(id); }, page = $("page");
+  var esc = function(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]; }); };
+  function rpc(fn, a){ return sb.rpc(fn, Object.assign({ p_token: CFG.token }, a || {})).then(function(r){ if (r.error) throw r.error; return r.data; }); }
+  function eur(c, cur){ if (c == null || c === "") return "—"; try { return new Intl.NumberFormat("it-IT", { style:"currency", currency: cur || "EUR" }).format(c / 100); } catch(e){ return (c / 100) + " " + cur; } }
+  function cents(v){ v = String(v || "").replace(/\s/g, "").replace(/\./g, "").replace(",", "."); return v === "" ? null : Math.round(parseFloat(v) * 100); }
+  function amt(c){ return c == null ? "" : String(c / 100).replace(".", ","); }
+  function dt(iso, tz){ try { return new Intl.DateTimeFormat("it-IT", { weekday:"short", day:"numeric", month:"short", year:"numeric", hour:"2-digit", minute:"2-digit", timeZone: tz || "Europe/Rome" }).format(new Date(iso)); } catch(e){ return iso; } }
+  function toast(s){ var el = $("msg"); if (el) { el.textContent = s; setTimeout(function(){ if (el.textContent === s) el.textContent = ""; }, 4000); } }
+  function fail(e){ console.error(e); var s = (e && e.message) || "Errore"; if (/salon off/.test(s)) s = "Il Private Salon non è ancora attivo."; if (/Token/.test(s)) s = "Link non valido: apri questa pagina dal tuo pannello."; alert(s); }
+  function copy(v){ var done = function(){ toast("Copiato"); }; if (navigator.clipboard) navigator.clipboard.writeText(v).then(done, done); }
+  var ME = null, LIST = null, PIECES = [], view = "salons", cur = null;
+  var STATI = { scheduled:"In programma", done:"Concluso", cancelled:"Annullato" }, GIFT = { pending:"Provvisorio", confirmed:"Confermato", available:"Disponibile", redeemed:"Usato", cancelled:"Annullato", expired:"Scaduto" };
+  var LANGS = { en:"Inglese", it:"Italiano", fr:"Francese", ru:"Russo", ar:"Arabo" };
+  var DECL = "Dichiaro che organizzo questo evento sotto la mia responsabilità: scelgo io la hostess e valuto la sicurezza del luogo; trasporto e custodisco il campionario con una copertura assicurativa adeguata; le descrizioni dei pezzi sono vere e complete; incasso, fatturo, consegno e gestisco garanzie, resi e il recesso secondo le norme sulle vendite fuori dai locali commerciali; il dono della hostess lo pago io, solo in gioielli. Uniqaia fornisce gli strumenti digitali e non verifica la mia assicurazione.";
+
+  if (!CFG.token) { page.innerHTML = '<p class="lead" style="padding:40px 0">Apri questa pagina dal link del tuo pannello.</p>'; return; }
+  rpc("salon_me").then(function(me){ ME = me; return load(); }, function(e){ page.innerHTML = '<p class="lead" style="padding:40px 0">' + esc(/salon off/.test(e.message) ? "Il Private Salon non è ancora attivo." : "Link non valido: apri questa pagina dal tuo pannello.") + '</p>'; });
+  function load(){ return Promise.all([rpc("salon_list"), rpc("salon_pieces_list")]).then(function(r){ LIST = r[0]; PIECES = r[1] || []; render(); }, fail); }
+  function render(){
+    page.innerHTML = '<h1>' + esc(ME.name) + '</h1><p class="lead">Private Salon: eventi privati a casa di una hostess, con il tuo campionario. Uniqaia non incassa e non prende commissioni.</p>'
+      + '<p><a class="btn sm" href="' + ROOT + esc(ME.slug) + '/panel/?k=' + esc(CFG.token) + '">← Pannello delle dirette</a></p>'
+      + '<div class="tabs2"><button type="button" data-v="salons">I miei Salon</button><button type="button" data-v="catalog">Catalogo privato</button><button type="button" data-v="hostesses">Hostess</button></div>'
+      + '<div id="body"></div><p class="lead" id="msg" role="status"></p>';
+    Array.prototype.forEach.call(page.querySelectorAll("[data-v]"), function(b){ b.classList.toggle("on", b.getAttribute("data-v") === view); b.addEventListener("click", function(){ view = b.getAttribute("data-v"); cur = null; render(); }); });
+    if (cur) return detail(cur);
+    ({ salons: salons, catalog: catalog, hostesses: hostesses })[view]();
+  }
+  // ------------------------------------------------------------ Salon
+  function salons(){
+    var l = LIST.salons;
+    $("body").innerHTML = '<div class="acts"><button class="btn dark" type="button" id="new">Crea un Private Salon</button></div>'
+      + (PIECES.length ? '' : '<p class="note">Prima aggiungi almeno un pezzo al catalogo privato.</p>')
+      + (l.length ? '<div class="cards">' + l.map(function(s){ return '<button class="cd" type="button" data-s="' + s.id + '"><b dir="auto">' + esc(s.name) + '</b><small>' + esc(dt(s.starts_at, s.tz)) + '</small>'
+          + '<small>Hostess: ' + esc(s.hostess || "—") + (s.hostess ? (s.host_accepted ? " · ha accettato" : " · non ha ancora accettato") : "") + '</small>'
+          + '<small>Invitate confermate: ' + s.guests + (s.pending ? ' · da confermare: ' + s.pending : '') + (s.questions ? ' · domande: ' + s.questions : '') + '</small>'
+          + '<small>Vendite registrate: ' + esc(eur(s.sales_cents, s.currency)) + '</small><span class="st ' + s.status + '">' + STATI[s.status] + '</span></button>'; }).join("") + '</div>'
+        : '<p class="lead">Nessun Salon per ora.</p>');
+    $("new").addEventListener("click", function(){ if (!PIECES.length) { view = "catalog"; render(); return; } wizard(null); });
+    Array.prototype.forEach.call($("body").querySelectorAll("[data-s]"), function(b){ b.addEventListener("click", function(){ cur = b.getAttribute("data-s"); render(); }); });
+  }
+  function wizard(s){
+    s = s || { lang: "it", currency: "EUR", gift_kind: "percent", gift_percent: 10, followup: true, items: [], gift_excluded: [] };
+    var st = 1, md = $("modal"), sel = {}; (s.items || []).forEach(function(i){ sel[i.id] = i.event_price ? i.price_cents : ""; });
+    var tz = s.tz || Intl.DateTimeFormat().resolvedOptions().timeZone || "Europe/Rome";
+    var loc = function(iso){ if (!iso) return ["", ""]; var d = new Date(iso), p = function(n){ return String(n).padStart(2, "0"); }; return [d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()), p(d.getHours()) + ":" + p(d.getMinutes())]; };
+    var a = loc(s.starts_at), u = loc(s.catalog_until);
+    var F = { name: s.name || "", date: a[0], time: a[1] || "19:00", description: s.description || "", lang: s.lang, currency: s.currency, max: s.max_guests || "", until: u[0],
+      hid: s.hostess ? s.hostess.id : "", hname: "", hemail: "", gk: s.gift_kind, gp: s.gift_percent == null ? "" : String(s.gift_percent), gf: amt(s.gift_fixed_cents), gmin: amt(s.gift_min_cents), gmax: amt(s.gift_max_cents),
+      excl: (s.gift_excluded || []).slice(), fu: s.followup !== false, decl: false };
+    function grab(){ Array.prototype.forEach.call(md.querySelectorAll("[data-f]"), function(el){ F[el.getAttribute("data-f")] = el.type === "checkbox" ? el.checked : el.value; });
+      Array.prototype.forEach.call(md.querySelectorAll("[data-pi]"), function(c){ var id = c.getAttribute("data-pi"), pr = md.querySelector('[data-pp="' + id + '"]'); if (c.checked) sel[id] = pr ? pr.value : ""; else delete sel[id]; });
+      Array.prototype.forEach.call(md.querySelectorAll("[data-ex]"), function(c){ var id = c.getAttribute("data-ex"), i = F.excl.indexOf(id); if (c.checked && i < 0) F.excl.push(id); if (!c.checked && i >= 0) F.excl.splice(i, 1); }); }
+    function inp(k, label, type, extra){ return '<label class="fl">' + label + '<input data-f="' + k + '" type="' + (type || "text") + '" value="' + esc(F[k]) + '"' + (extra || "") + '></label>'; }
+    function show(){
+      var steps = ["Evento", "Hostess", "Collezione", "Dono e conferma"].map(function(x, i){ return '<span class="' + (i + 1 === st ? "on" : "") + '">' + (i + 1) + '. ' + x + '</span>'; }).join("");
+      var b = "";
+      if (st === 1) b = '<div class="f2">' + inp("name", "Nome dell'evento") + inp("date", "Data", "date") + inp("time", "Ora", "time")
+        + '<label class="fl">Lingua dell\'invito<select data-f="lang">' + Object.keys(LANGS).map(function(k){ return '<option value="' + k + '"' + (F.lang === k ? " selected" : "") + '>' + LANGS[k] + '</option>'; }).join("") + '</select></label>'
+        + inp("currency", "Valuta (EUR, USD…)", "text", ' maxlength="3"') + inp("max", "Numero massimo di invitate (facoltativo)", "number", ' min="1" max="60"') + inp("until", "Catalogo aperto fino al (di solito 7 giorni dopo)", "date") + '</div>'
+        + '<label class="fl" style="margin-top:10px">Descrizione (facoltativa)<textarea data-f="description" rows="3" maxlength="2000">' + esc(F.description) + '</textarea></label>'
+        + '<p class="note">Non scrivere l\'indirizzo: la hostess lo dà alle amiche di persona. Su Uniqaia non viene mai salvato.</p>';
+      if (st === 2) b = (LIST.hostesses.length ? '<label class="fl">Hostess dalla tua rubrica<select data-f="hid"><option value="">— nuova hostess —</option>' + LIST.hostesses.map(function(h){
+            return '<option value="' + h.id + '"' + (F.hid === h.id ? " selected" : "") + '>' + esc(h.name) + (h.email ? ' · ' + esc(h.email) : '') + ' · Salon: ' + h.salons + '</option>'; }).join("") + '</select></label>' : '')
+        + '<div class="f2" style="margin-top:10px">' + inp("hname", "Nome della nuova hostess") + inp("hemail", "Email della hostess (per mandarle il suo link)", "email") + '</div>'
+        + '<p class="note">La hostess la scegli tu, fra le clienti di fiducia. Riceve il suo link personale: accetta il ruolo e le regole del dono, poi condivide l\'invito con le amiche. I suoi dati li vedi solo tu.</p>';
+      if (st === 3) b = '<p class="lead">Scegli i pezzi da mostrare. Il prezzo riservato all\'evento è facoltativo.</p>' + PIECES.map(function(p){ var on = p.id in sel;
+          return '<div class="pl"><input type="checkbox" data-pi="' + p.id + '"' + (on ? " checked" : "") + ' aria-label="' + esc(p.name) + '"><div class="t"><b dir="auto">' + esc(p.name) + '</b><small>' + esc(p.code) + ' · ' + esc(eur(p.price_cents, p.currency)) + (p.in_sample ? '' : ' · non nel campionario') + '</small></div>'
+            + '<input data-pp="' + p.id + '" placeholder="Prezzo evento" inputmode="decimal" style="width:120px;min-height:38px;border:1px solid var(--line);border-radius:10px;padding:0 8px" value="' + esc(on && sel[p.id] !== "" ? (typeof sel[p.id] === "number" ? amt(sel[p.id]) : sel[p.id]) : "") + '"></div>'; }).join("");
+      if (st === 4) b = '<label class="fl">Dono della hostess (Hostess Gift)<select data-f="gk"><option value="percent"' + (F.gk === "percent" ? " selected" : "") + '>Percentuale delle vendite ammesse</option><option value="fixed"' + (F.gk === "fixed" ? " selected" : "") + '>Dono fisso in gioielli</option><option value="none"' + (F.gk === "none" ? " selected" : "") + '>Nessun dono</option></select></label>'
+        + '<div class="f2" style="margin-top:10px">' + inp("gp", "Percentuale (5, 10, 15 o altra)", "number", ' min="0" max="50" step="0.5"') + inp("gf", "Valore del dono fisso (€)", "text", ' inputmode="decimal"')
+        + inp("gmin", "Soglia minima di vendite (€, facoltativa)", "text", ' inputmode="decimal"') + inp("gmax", "Massimale del dono (€, facoltativo)", "text", ' inputmode="decimal"') + '</div>'
+        + '<p class="lead" style="margin-top:12px">Pezzi esclusi dal calcolo:</p>' + PIECES.filter(function(p){ return p.id in sel; }).map(function(p){ return '<label class="ck"><input type="checkbox" data-ex="' + p.id + '"' + (F.excl.indexOf(p.id) >= 0 ? " checked" : "") + '><span dir="auto">' + esc(p.name) + '</span></label>'; }).join("")
+        + '<p class="note">Il dono lo paghi tu, solo in gioielli e solo nel tuo negozio, mai in denaro. Uniqaia lo calcola sulle vendite che registri; diventa disponibile quando lo decidi tu, dopo i resi. Le invitate sanno che la hostess riceve un dono.</p>'
+        + '<label class="ck"><input type="checkbox" data-f="fu"' + (F.fu ? " checked" : "") + '><span>Dopo la serata manda le email di ringraziamento e della wishlist (solo alle invitate che l\'hanno accettato)</span></label>'
+        + (s.id ? '' : '<label class="ck"><input type="checkbox" data-f="decl"><span>' + esc(DECL) + ' <i>(testo in bozza, da confermare con il Legal)</i></span></label>');
+      md.innerHTML = '<div><button class="btn sm" type="button" id="x" style="float:right">Chiudi</button><h2>' + (s.id ? "Modifica il Salon" : "Nuovo Private Salon") + '</h2><div class="steps">' + steps + '</div>' + b
+        + '<div class="acts" style="margin-top:16px">' + (st > 1 ? '<button class="btn" type="button" id="pv">Indietro</button>' : '') + (st < 4 ? '<button class="btn dark" type="button" id="nx">Avanti</button>' : '<button class="btn dark" type="button" id="sv">Salva il Salon</button>') + '</div><p class="lead" id="wm" role="status"></p></div>';
+      md.hidden = false; window.scrollTo(0, 0);
+      $("x").addEventListener("click", function(){ md.hidden = true; });
+      if ($("pv")) $("pv").addEventListener("click", function(){ grab(); st--; show(); });
+      if ($("nx")) $("nx").addEventListener("click", function(){ grab(); var e = check(); if (e) { $("wm").textContent = e; return; } st++; show(); });
+      if ($("sv")) $("sv").addEventListener("click", save);
+    }
+    function check(){
+      if (st === 1 && (!F.name.trim() || !F.date || !F.time)) return "Servono nome, data e ora.";
+      if (st === 2 && !F.hid && !F.hname.trim()) return "Scegli o aggiungi la hostess.";
+      if (st === 3 && !Object.keys(sel).length) return "Scegli almeno un pezzo.";
+      return "";
+    }
+    function save(){
+      grab(); if (!s.id && !F.decl) { $("wm").textContent = "Per creare il Salon serve la dichiarazione."; return; }
+      var start = new Date(F.date + "T" + F.time), until = F.until ? new Date(F.until + "T23:59") : null;
+      var body = { id: s.id || "", name: F.name, description: F.description, starts_at: start.toISOString(), tz: tz, lang: F.lang, currency: (F.currency || "EUR").toUpperCase(),
+        max_guests: F.max || "", catalog_until: until ? until.toISOString() : "", hostess_id: F.hid, hostess_name: F.hname, hostess_email: F.hemail,
+        gift_kind: F.gk, gift_percent: F.gk === "percent" ? F.gp : "", gift_fixed_cents: F.gk === "fixed" ? cents(F.gf) : "", gift_min_cents: cents(F.gmin), gift_max_cents: cents(F.gmax),
+        gift_excluded: F.excl.filter(function(id){ return id in sel; }), followup: F.fu, declared: F.decl, declaration_version: ME.declaration_version,
+        items: Object.keys(sel).map(function(id){ var v = sel[id]; return { piece_id: id, event_price_cents: typeof v === "number" ? v : cents(v) }; }) };
+      $("sv").disabled = true;
+      rpc("salon_save", { s: body }).then(function(id){ md.hidden = true; cur = id; view = "salons"; return load(); }, function(e){ $("sv").disabled = false; $("wm").textContent = e.message; });
+    }
+    show();
+  }
+  function detail(id){
+    rpc("salon_detail", { p_salon: id }).then(function(d){
+      var inv = SITE + "/salon/?i=" + d.invite_token + "&lang=" + d.lang, hl = SITE + "/salon/?h=" + d.host_token + "&lang=" + d.lang, g = d.gift;
+      var conf = d.guests.filter(function(x){ return x.status === "approved" && x.rsvp === "yes"; }).length, after = d.sales.filter(function(x){ return x.after_event; });
+      var net = function(a){ return a.reduce(function(t, x){ return t + x.amount_cents - x.refunded_cents; }, 0); };
+      $("body").innerHTML = '<p><button class="btn sm" type="button" id="bk">← Tutti i Salon</button></p><h2 dir="auto">' + esc(d.name) + '</h2><p class="lead">' + esc(dt(d.starts_at, d.tz)) + ' · ' + LANGS[d.lang] + ' · <span class="st ' + d.status + '">' + STATI[d.status] + '</span></p>'
+        + '<div class="acts"><button class="btn sm" type="button" id="ed">Modifica</button>' + (d.status === "scheduled" ? '<button class="btn sm" type="button" id="dn">Segna come concluso</button><button class="btn sm" type="button" id="cn">Annulla il Salon</button>' : '') + '<button class="btn sm" type="button" id="pq">Stampa i QR dei pezzi</button></div>'
+        + '<div class="kpi"><div><b>' + conf + '</b><small>invitate confermate</small></div><div><b>' + esc(eur(net(d.sales), d.currency)) + '</b><small>vendite registrate</small></div><div><b>' + esc(eur(net(after), d.currency)) + '</b><small>di cui dopo la serata</small></div>'
+        + '<div><b>' + esc(eur(d.wish_total_cents, d.currency)) + '</b><small>valore delle wishlist</small></div><div><b>' + esc(eur(g.gift_cents, g.currency)) + '</b><small>dono calcolato</small></div></div>'
+        + '<section><h2>Hostess</h2>' + (d.hostess ? '<p class="lead" dir="auto"><b>' + esc(d.hostess.name) + '</b> ' + esc(d.hostess.email || "") + ' · ' + (d.host_accepted_at ? "ha accettato il ruolo e le regole del dono" : "non ha ancora accettato") + '</p>'
+          + '<div class="row"><input readonly value="' + esc(hl) + '" aria-label="Link della hostess"><button class="btn sm" type="button" data-cp="' + esc(hl) + '">Copia il link della hostess</button>' + (d.hostess.email ? '<button class="btn sm" type="button" id="he">Mandale il link per email</button>' : '') + '</div>'
+          + '<p class="lead" style="font-size:13px;margin-top:6px">Il link è personale: non va inoltrato.</p>' : '<p class="lead">Nessuna hostess.</p>') + '</section>'
+        + '<section><h2>Invito</h2><p class="lead">Lo condivide la hostess. Chi lo apre deve entrare con la sua email e aspettare la conferma tua o della hostess: un link inoltrato da solo non apre la collezione.</p>'
+          + '<div class="row"><input readonly value="' + esc(inv) + '" aria-label="Link d\'invito"><button class="btn sm" type="button" data-cp="' + esc(inv) + '">Copia</button><button class="btn sm" type="button" id="rs">Nuovo link (il vecchio smette di funzionare)</button></div>'
+          + '<p class="lead" style="font-size:13px">Valido fino al ' + esc(dt(d.invite_until, d.tz)) + '</p><div class="qr">' + UQQR.svg(inv, { margin: 2 }) + '</div>'
+          + '<label class="fl" style="margin-top:10px">Email già approvate (una per riga): entrano senza attesa<textarea id="gl" rows="3">' + esc(d.guest_list.join("\n")) + '</textarea></label><div class="acts"><button class="btn sm" type="button" id="gls">Salva l\'elenco</button></div></section>'
+        + '<section><h2>Invitate</h2>' + (d.guests.length ? '<table class="tbl"><tr><th>Nome</th><th>Email</th><th>Stato</th><th>Email dopo la serata</th><th>Wishlist condivisa</th><th></th></tr>' + d.guests.map(function(x){
+            return '<tr><td dir="auto">' + esc(x.name || "—") + '</td><td>' + esc(x.email) + '</td><td>' + ({ pending:"da confermare", approved: x.rsvp === "no" ? "non viene" : "confermata", declined:"rifiutata", revoked:"tolta" })[x.status] + '</td><td>' + (x.followup_ok ? "sì" : "no") + '</td>'
+              + '<td dir="auto">' + (x.wishlist ? esc(x.wishlist.join(", ")) : '<small>non condivisa</small>') + '</td><td>' + (x.status === "pending" ? '<button class="btn sm dark" data-g="approved" data-u="' + x.user_id + '">Conferma</button> <button class="btn sm" data-g="declined" data-u="' + x.user_id + '">Rifiuta</button>'
+              : x.status === "approved" ? '<button class="btn sm" data-g="revoked" data-u="' + x.user_id + '">Togli l\'accesso</button>' : '') + '</td></tr>'; }).join("") + '</table>' : '<p class="lead">Nessuna per ora.</p>') + '</section>'
+        + (d.questions.length ? '<section><h2>Domande</h2>' + d.questions.map(function(q){ return '<div class="pl"><div class="t"><b dir="auto">' + esc(q.body) + '</b><small>' + esc(q.name || "") + ' · ' + esc(q.email) + (q.piece ? ' · ' + esc(q.piece) : '') + '</small></div>'
+            + (q.done ? '<small>fatto</small>' : '<button class="btn sm" data-q="' + q.id + '">Fatto</button>') + '</div>'; }).join("") + '</section>' : '')
+        + '<section><h2>Collezione</h2>' + d.items.map(function(p){ return '<div class="pl"><div class="t"><b dir="auto">' + esc(p.name) + '</b><small>' + esc(p.code) + ' · ' + esc(eur(p.price_cents, p.currency)) + (p.event_price ? ' (prezzo evento)' : '') + ' · nelle wishlist: ' + p.wishes + '</small></div></div>'; }).join("") + '</section>'
+        + '<section><h2>Vendite</h2><p class="lead">Registra le vendite concluse (POS, sito o altro): il clic su «Acquista» non conta. Uniqaia non incassa.</p><div class="f2">'
+          + '<label class="fl">Pezzo<select id="sp"><option value="">— altro —</option>' + d.items.map(function(p){ return '<option value="' + p.id + '">' + esc(p.name) + '</option>'; }).join("") + '</select></label>'
+          + '<label class="fl">N. ordine o scontrino<input id="so" maxlength="60"></label><label class="fl">Importo (' + esc(d.currency) + ')<input id="sa" inputmode="decimal"></label>'
+          + '<label class="fl">Pagamento<select id="sm"><option value="pos">POS</option><option value="web">Sito del gioielliere</option><option value="other">Altro</option></select></label>'
+          + '<label class="fl">Data<input id="sd" type="date"></label></div><label class="ck"><input type="checkbox" id="se" checked><span>Conta per il dono della hostess</span></label><div class="acts"><button class="btn dark sm" type="button" id="sadd">Registra la vendita</button></div>'
+          + (d.sales.length ? '<table class="tbl"><tr><th>Data</th><th>Ordine</th><th>Pezzo</th><th>Importo</th><th>Rimborsato</th><th>Dono</th><th></th></tr>' + d.sales.map(function(x){
+              return '<tr><td>' + esc(dt(x.sold_at, d.tz)) + '</td><td>' + esc(x.order_ref) + '</td><td dir="auto">' + esc(x.piece || "—") + '</td><td>' + esc(eur(x.amount_cents, x.currency)) + '</td>'
+                + '<td><input data-rf="' + x.id + '" value="' + esc(amt(x.refunded_cents)) + '" inputmode="decimal" style="width:90px;min-height:34px;border:1px solid var(--line);border-radius:8px;padding:0 6px"></td>'
+                + '<td>' + (x.eligible ? "sì" : "no") + '</td><td><button class="btn sm" data-del="' + x.id + '">Cancella</button></td></tr>'; }).join("") + '</table>' : '') + '</section>'
+        + '<section><h2>Hostess Gift</h2><p class="lead">Vendite ammesse: <b>' + esc(eur(g.eligible_cents, g.currency)) + '</b> · dono calcolato: <b>' + esc(eur(g.gift_cents, g.currency)) + '</b></p><div class="f2">'
+          + '<label class="fl">Stato<select id="gs">' + Object.keys(GIFT).map(function(k){ return '<option value="' + k + '"' + (g.status === k ? " selected" : "") + '>' + GIFT[k] + '</option>'; }).join("") + '</select></label>'
+          + '<label class="fl">Valore confermato (€)<input id="gv" inputmode="decimal" value="' + esc(amt(g.final_cents)) + '"></label><label class="fl">Nota (scadenza, condizioni)<input id="gn" maxlength="500" value="' + esc(d.gift_note || "") + '"></label></div>'
+          + '<p class="note">Confermalo dopo i resi e il recesso. La hostess vede il valore e lo stato, mai le vendite.</p><div class="acts"><button class="btn sm dark" type="button" id="gsv">Salva il dono</button></div></section>';
+      $("bk").addEventListener("click", function(){ cur = null; load(); });
+      $("ed").addEventListener("click", function(){ wizard(d); });
+      if ($("dn")) $("dn").addEventListener("click", function(){ rpc("salon_set_status", { p_salon: id, p_status: "done" }).then(function(){ detail(id); }, fail); });
+      if ($("cn")) $("cn").addEventListener("click", function(){ if (confirm("Annullare il Salon? L'invito e la collezione si chiudono.")) rpc("salon_set_status", { p_salon: id, p_status: "cancelled" }).then(function(){ detail(id); }, fail); });
+      if ($("he")) $("he").addEventListener("click", function(){ rpc("salon_host_email", { p_salon: id }).then(function(){ toast("Email mandata alla hostess"); }, fail); });
+      $("rs").addEventListener("click", function(){ if (confirm("Il link attuale smette subito di funzionare. Continuare?")) rpc("salon_invite_reset", { p_salon: id, p_days: 1 }).then(function(){ detail(id); }, fail); });
+      $("gls").addEventListener("click", function(){ rpc("salon_guest_list_set", { p_salon: id, p_emails: $("gl").value.split(/[\s,;]+/).filter(Boolean) }).then(function(n){ toast("Elenco salvato: " + n); detail(id); }, fail); });
+      $("pq").addEventListener("click", function(){ printQr(d); });
+      Array.prototype.forEach.call($("body").querySelectorAll("[data-cp]"), function(b){ b.addEventListener("click", function(){ copy(b.getAttribute("data-cp")); }); });
+      Array.prototype.forEach.call($("body").querySelectorAll("[data-g]"), function(b){ b.addEventListener("click", function(){ rpc("salon_guest_decide", { p_salon: id, p_user: b.getAttribute("data-u"), p_status: b.getAttribute("data-g") }).then(function(){ detail(id); }, fail); }); });
+      Array.prototype.forEach.call($("body").querySelectorAll("[data-q]"), function(b){ b.addEventListener("click", function(){ rpc("salon_question_done", { p_id: +b.getAttribute("data-q") }).then(function(){ detail(id); }, fail); }); });
+      Array.prototype.forEach.call($("body").querySelectorAll("[data-del]"), function(b){ b.addEventListener("click", function(){ if (confirm("Cancellare questa vendita?")) rpc("salon_sale_delete", { p_sale: b.getAttribute("data-del") }).then(function(){ detail(id); }, fail); }); });
+      Array.prototype.forEach.call($("body").querySelectorAll("[data-rf]"), function(i){ i.addEventListener("change", function(){ rpc("salon_sale_update", { p_sale: i.getAttribute("data-rf"), p_refunded_cents: cents(i.value) || 0, p_eligible: null }).then(function(){ detail(id); }, fail); }); });
+      $("sadd").addEventListener("click", function(){
+        var c = cents($("sa").value); if (!$("so").value.trim() || !c) { toast("Servono numero d'ordine e importo."); return; }
+        rpc("salon_sale_add", { p_salon: id, x: { piece_id: $("sp").value, order_ref: $("so").value, amount_cents: c, method: $("sm").value, sold_at: $("sd").value ? new Date($("sd").value + "T12:00").toISOString() : "", eligible: $("se").checked } })
+          .then(function(){ detail(id); }, fail);
+      });
+      $("gsv").addEventListener("click", function(){ rpc("salon_gift_set", { p_salon: id, p_status: $("gs").value, p_final_cents: cents($("gv").value), p_note: $("gn").value }).then(function(){ toast("Dono salvato"); detail(id); }, fail); });
+    }, fail);
+  }
+  function printQr(d){
+    $("print").innerHTML = d.items.map(function(p){ var u = SITE + "/salon/?s=" + d.id + "&p=" + encodeURIComponent(p.code);
+      return '<div>' + UQQR.svg(u, { margin: 2 }) + '<br><b>' + esc(p.code) + '</b><br>' + esc(p.name) + '</div>'; }).join("");
+    window.print();
+  }
+  // ------------------------------------------------------------ catalogo privato
+  function catalog(){
+    $("body").innerHTML = '<p class="lead">I pezzi del catalogo privato si vedono solo dentro i tuoi Private Salon, dalle invitate confermate. Le dirette pubbliche hanno i loro pezzi.</p><div class="acts"><button class="btn dark" type="button" id="np">Aggiungi un pezzo</button></div>'
+      + PIECES.map(function(p){ return '<div class="pl"><div class="thumb" data-th="' + (p.has_photo ? p.id : "") + '"></div><div class="t"><b dir="auto">' + esc(p.name) + '</b><small>' + esc(p.code) + ' · ' + esc(eur(p.price_cents, p.currency)) + (p.in_sample ? '' : ' · non nel campionario') + '</small></div>'
+          + '<button class="btn sm" type="button" data-e="' + p.id + '">Modifica</button></div>'; }).join("");
+    $("np").addEventListener("click", function(){ pieceForm(null); });
+    Array.prototype.forEach.call($("body").querySelectorAll("[data-e]"), function(b){ b.addEventListener("click", function(){ pieceForm(PIECES.filter(function(p){ return p.id === b.getAttribute("data-e"); })[0]); }); });
+    Array.prototype.forEach.call($("body").querySelectorAll("[data-th]"), function(el){ var id = el.getAttribute("data-th"); if (id) rpc("salon_piece_photo", { p_id: id }).then(function(d){ if (d) el.style.backgroundImage = "url(" + d + ")"; }); });
+  }
+  function pieceForm(p){
+    p = p || { currency: "EUR", in_sample: true }; var md = $("modal"), photo = null;
+    var f = function(k, l, extra){ return '<label class="fl">' + l + '<input id="p_' + k + '" value="' + esc(p[k] || "") + '"' + (extra || "") + '></label>'; };
+    md.innerHTML = '<div><button class="btn sm" type="button" id="x" style="float:right">Chiudi</button><h2>' + (p.id ? "Modifica il pezzo" : "Nuovo pezzo") + '</h2><div class="f2">'
+      + f("name", "Nome") + f("code", "Codice (vuoto = automatico)", ' maxlength="16" style="text-transform:uppercase"') + '<label class="fl">Prezzo<input id="p_price" inputmode="decimal" value="' + esc(amt(p.price_cents)) + '"></label>' + f("currency", "Valuta", ' maxlength="3"')
+      + f("buy_url", "Pagina d'acquisto sul tuo sito (https://…)", ' type="url"') + f("metal", "Metallo e titolo (es. oro 750)") + f("stones", "Gemme") + f("carats", "Carati") + f("treatments", "Trattamenti dichiarati")
+      + f("origin", "Origine (se documentata)") + f("report", "Rapporto gemmologico (laboratorio e numero)") + f("measures", "Misure") + f("delivery", "Consegna") + '</div>'
+      + '<label class="fl" style="margin-top:10px">Descrizione<textarea id="p_description" rows="3" maxlength="2000">' + esc(p.description || "") + '</textarea></label>'
+      + '<label class="ck"><input type="checkbox" id="p_sample"' + (p.in_sample !== false ? " checked" : "") + '><span>Lo porto nel campionario al Salon</span></label>'
+      + '<label class="fl">Foto (la riduciamo a 1200 px)<input type="file" id="p_photo" accept="image/*"></label>'
+      + '<p class="note">Le gemme vanno descritte come naturali, trattate (con il trattamento), sintetiche o create in laboratorio, o imitazioni (condizioni dei seller, 11).</p>'
+      + '<div class="acts"><button class="btn dark" type="button" id="ps">Salva</button>' + (p.id ? '<button class="btn" type="button" id="pr">Togli dal catalogo</button>' : '') + '</div><p class="lead" id="pm" role="status"></p></div>';
+    md.hidden = false; window.scrollTo(0, 0);
+    $("x").addEventListener("click", function(){ md.hidden = true; });
+    $("p_photo").addEventListener("change", function(){ var file = this.files[0]; if (!file) return; var img = new Image(), url = URL.createObjectURL(file);
+      img.onload = function(){ var s = Math.min(1, 1200 / Math.max(img.width, img.height)), c = document.createElement("canvas"); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); photo = c.toDataURL("image/jpeg", 0.82); URL.revokeObjectURL(url); $("pm").textContent = "Foto pronta"; };
+      img.src = url; });
+    $("ps").addEventListener("click", function(){ var g = function(k){ return $("p_" + k).value.trim(); };
+      if (!g("name")) { $("pm").textContent = "Serve il nome."; return; }
+      var body = { id: p.id || "", name: g("name"), code: g("code"), price_cents: cents(g("price")), currency: (g("currency") || "EUR").toUpperCase(), buy_url: g("buy_url"), metal: g("metal"), stones: g("stones"),
+        carats: g("carats"), treatments: g("treatments"), origin: g("origin"), report: g("report"), measures: g("measures"), delivery: g("delivery"), description: g("description"), in_sample: $("p_sample").checked };
+      if (photo) body.photo = photo;
+      $("ps").disabled = true;
+      rpc("salon_piece_save", { p: body }).then(function(){ md.hidden = true; return load(); }, function(e){ $("ps").disabled = false; $("pm").textContent = e.message; });
+    });
+    if ($("pr")) $("pr").addEventListener("click", function(){ rpc("salon_piece_remove", { p_id: p.id }).then(function(){ md.hidden = true; return load(); }, fail); });
+  }
+  function hostesses(){
+    var h = LIST.hostesses;
+    $("body").innerHTML = '<p class="lead">La tua rubrica privata delle hostess: non è pubblica e nessun altro seller la vede. Le aggiungi quando crei un Salon.</p>'
+      + (h.length ? '<table class="tbl"><tr><th>Nome</th><th>Email</th><th>Salon</th></tr>' + h.map(function(x){ return '<tr><td dir="auto">' + esc(x.name) + '</td><td>' + esc(x.email || "—") + '</td><td>' + x.salons + '</td></tr>'; }).join("") + '</table>' : '<p class="lead">Nessuna hostess per ora.</p>');
+  }
+})();
+</script>
+</body></html>

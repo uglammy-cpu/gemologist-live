@@ -1,0 +1,250 @@
+<!doctype html><html lang="en"><head>{{HEAD}}<title>The Private Salon · Uniqaia</title><style>{{CSS}}</style><style>
+/* 28/11 · The Private Salon: invito, collezione privata dell'invitata, pagina della hostess (brief di Elena del 28/11). Pagina non indicizzata. */
+.sp h1{font-family:var(--display);font-weight:400;font-size:clamp(30px,7vw,44px);line-height:1.1;margin:10px 0 6px}
+.sp .lead{color:var(--muted);font-size:15px;line-height:1.55;margin:0 0 14px}
+.sp section{border-top:1px solid var(--line);padding:20px 0}.sp h2{font-family:var(--display);font-weight:400;font-size:24px;margin:0 0 10px}
+.inv-card{background:#F8F2EB;border:1px solid #E6D8C3;border-radius:22px;padding:30px 22px;text-align:center;margin:18px 0}
+.inv-card .ey{font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold-edge)}
+.inv-card .nm{font-family:var(--display);font-size:clamp(34px,9vw,52px);line-height:1.05;margin:12px 0 6px}
+.inv-card .ln{color:var(--muted);font-size:15px;line-height:1.5;margin:4px 0}
+.inv-card .dt{font-weight:600;font-size:16px;margin:14px 0 4px}.inv-card .po{font-size:12px;letter-spacing:.08em;color:var(--muted);margin-top:14px}
+.note{background:var(--soft);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.5;margin:0 0 14px}
+.fld{display:flex;flex-direction:column;gap:6px;margin:0 0 14px;font-size:14px}.fld input,.fld textarea{min-height:46px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-size:16px}
+.tog{display:flex;flex-direction:row;gap:12px;align-items:flex-start;font-size:15px;line-height:1.45;color:var(--ink);cursor:pointer;margin:0 0 12px}.tog input{width:20px!important;height:20px;min-height:0!important;flex:0 0 20px;margin:2px 0 0;padding:0;accent-color:#1C1406}
+.seg{display:flex;gap:8px;margin:0 0 14px;flex-wrap:wrap}.seg button{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--paper);font:inherit;font-size:14px;cursor:pointer}
+.seg button.on{background:var(--gold-ink);color:var(--gold-hi);border-color:var(--gold-ink)}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.find{display:flex;gap:8px;margin:6px 0 16px}.find input{flex:1;min-height:46px;border:1px solid var(--line);border-radius:999px;padding:0 16px;font:inherit;font-size:16px;text-transform:uppercase}
+.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.pc{position:relative;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--paper);cursor:pointer;text-align:start;padding:0;font:inherit;color:inherit}
+.pc .ph{aspect-ratio:1/1;background:var(--soft) center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:var(--gold-edge);font-family:var(--display);font-size:26px}
+.pc .tx{padding:10px 12px 12px}.pc b{display:block;font-weight:500;font-size:14.5px;line-height:1.3}.pc small{display:block;color:var(--muted);font-size:13px;margin-top:3px}
+.heart{position:absolute;top:8px;inset-inline-end:8px;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.92);font-size:19px;line-height:38px;cursor:pointer;color:#B42318}
+.sheet{position:fixed;inset:0;background:rgba(22,24,29,.45);z-index:60;display:flex;align-items:flex-end;justify-content:center}
+.sheet>div{background:var(--paper);width:100%;max-width:620px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 18px 28px}
+@media(min-width:700px){.sheet{align-items:center}.sheet>div{border-radius:22px}}
+.sheet .big{width:100%;aspect-ratio:1/1;border-radius:16px;background:var(--soft) center/cover no-repeat;margin:0 0 12px}
+.sheet h3{font-family:var(--display);font-weight:400;font-size:28px;margin:4px 0}.sheet .pr{font-size:18px;margin:4px 0 2px}.sheet .pr s{color:var(--muted);font-size:14px;margin-inline-start:6px}
+.dl{display:grid;grid-template-columns:minmax(110px,auto) 1fr;gap:6px 14px;font-size:14px;margin:14px 0}.dl dt{color:var(--muted)}.dl dd{margin:0}
+.badge{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;margin:4px 0}
+.x{float:inline-end;border:0;background:none;font-size:26px;line-height:1;cursor:pointer;color:var(--muted)}
+.qr{width:180px;margin:10px 0}.qr svg{width:100%;height:auto;display:block}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row input{flex:1 1 220px;min-height:46px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font:inherit;font-size:14px}
+.gl{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.amt{font-family:var(--display);font-size:40px;line-height:1;display:block;margin:6px 0}
+</style></head>
+<body class="vetrina">
+<header class="topv wrap"><div class="col"><div class="brand"><a class="logo" href="{{BASE}}/live" aria-label="Uniqaia"><!--LOGO--></a></div></div></header>
+<main class="wrap"><div class="col sp" id="page"><p class="hint" style="padding:40px 0">…</p></div></main>
+<footer class="wrap" id="foot"></footer>
+<div class="sheet" id="sheet" hidden></div>
+<script>{{GROWTH}}</script>
+<script>{{QR}}</script>
+<script>
+{{LKJS}}
+(function(){
+  var CFG = {"url":"{{URL}}","key":"{{KEY}}","base":"{{BASE}}"};
+  var ROOT = "{{BASE}}/live";
+  var TT = {{T}}, ST = {{SALONT}};
+  var LOC = { it:"it-IT", en:"en-GB", fr:"fr-FR", ar:"ar-AE-u-nu-latn", ru:"ru-RU" };
+  var Q = new URLSearchParams(location.search), $ = function(id){ return document.getElementById(id); };
+  var P = { i: (Q.get("i") || "").replace(/[^a-f0-9]/g, "").slice(0, 24), h: (Q.get("h") || "").replace(/[^a-f0-9]/g, "").slice(0, 48),
+            s: /^[0-9a-f-]{36}$/.test(Q.get("s") || "") ? Q.get("s") : "", p: (Q.get("p") || "").toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 16) };
+  var lang = (Q.get("lang") || "").toLowerCase(), explicit = !!ST[lang];
+  if (!ST[lang]) { try { lang = localStorage.getItem("vetrina-lang") || ""; } catch(e){} }
+  if (!ST[lang]) { var nav = (navigator.language || "en").slice(0, 2).toLowerCase(); lang = ST[nav] ? nav : "en"; }
+  var m, t;
+  function setLang(l){ lang = ST[l] ? l : "en"; m = ST[lang]; t = TT[lang] || TT.en; document.documentElement.lang = lang; document.documentElement.dir = lang === "ar" ? "rtl" : "ltr"; $("foot").innerHTML = uqFoot(t); if (window.UQG) UQG.setLang(lang); }
+  setLang(lang);
+  var esc = function(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]; }); };
+  function when(iso, tz, short){ try { return new Intl.DateTimeFormat(LOC[lang], short ? { day:"numeric", month:"long", year:"numeric", timeZone: tz || "Europe/Rome" }
+    : { weekday:"long", day:"numeric", month:"long", hour:"2-digit", minute:"2-digit", timeZone: tz || "Europe/Rome" }).format(new Date(iso)); } catch(e){ return ""; } }
+  function money(c, cur){ if (c == null) return ""; try { return new Intl.NumberFormat(LOC[lang], { style:"currency", currency: cur || "EUR", maximumFractionDigits: c % 100 ? 2 : 0 }).format(c / 100); } catch(e){ return (c / 100) + " " + cur; } }
+  function fill(s, o){ return String(s).replace(/\{(\w)\}/g, function(_, k){ return o[k] == null ? "" : o[k]; }); }
+  var page = $("page"), sb = window.supabase.createClient(CFG.url, CFG.key);
+  function rpc(fn, a){ return sb.rpc(fn, a || {}).then(function(r){ if (r.error) throw r.error; return r.data; }); }
+  function fail(e){ console.error(e); var el = $("msg"); if (el) el.textContent = m.err; else page.innerHTML = '<p class="lead" style="padding:40px 0">' + esc(m.err) + '</p>'; }
+  function head(eyebrow, title, lead){ return '<p class="eyebrow" style="margin-top:18px">' + esc(eyebrow) + '</p><h1 dir="auto">' + esc(title) + '</h1>' + (lead ? '<p class="lead">' + lead + '</p>' : ''); }
+
+  UQG.init(sb, { lang: lang, base: CFG.base }).then(route, route);
+  UQG.onAuth(function(){ route(); });
+  function route(){ if (P.h) return host(); if (P.i) return invite(); if (P.s) return salon();
+    page.innerHTML = head(m.brand, m.brand, esc(m.lTag)) + '<p><a class="btn dark" href="' + ROOT + 'private-salon/?lang=' + lang + '">' + esc(m.brand) + '</a></p>'; }
+
+  // ------------------------------------------------------------ invito
+  function invite(){
+    rpc("salon_peek", { p_invite: P.i }).then(function(pk){
+      if (!pk) { page.innerHTML = head(m.brand, m.brand) + '<p class="note">' + esc(m.invalid) + '</p>'; return; }
+      if (!explicit && ST[pk.lang] && pk.lang !== lang) setLang(pk.lang);
+      var card = '<div class="inv-card"><div class="ey">' + esc(m.inviteEyebrow) + '</div><div class="nm">' + esc(m.brand) + '</div>'
+        + '<p class="ln" dir="auto"><b>' + esc(pk.name) + '</b></p><p class="ln">' + esc(m.invLine) + '</p>'
+        + (pk.hostess ? '<p class="ln" dir="auto">' + esc(fill(m.hostedBy, { h: pk.hostess })) + '</p>' : '')
+        + '<p class="ln" dir="auto">' + esc(fill(m.presentedBy, { s: pk.seller })) + '</p><p class="dt">' + esc(when(pk.starts_at, pk.tz)) + '</p>'
+        + '<p class="po">' + esc(m.privateOnly) + '</p></div>';
+      if (!pk.open) { page.innerHTML = card + '<p class="note">' + esc(m[pk.reason === "cancelled" ? "cancelled" : pk.reason === "expired" ? "expired" : "notReady"]) + '</p>'; return; }
+      var u = UQG.user();
+      if (!u) {
+        page.innerHTML = card + '<p class="note">' + esc(m.giftNotice) + '</p><p><button class="btn dark" type="button" id="acc">' + esc(m.accept) + '</button></p>';
+        $("acc").addEventListener("click", function(){ UQG.login({ title: m.signinT }); });
+        return;
+      }
+      rpc("salon_mine").then(function(list){
+        var mine = (list || []).filter(function(x){ return x.id === pk.id; })[0];
+        if (mine && mine.status === "approved") { location.replace(location.pathname + "?s=" + pk.id + "&lang=" + lang); return; }
+        page.innerHTML = card + (mine && mine.status === "pending" ? '<p class="note">' + esc(m.pending) + '</p>' : '')
+          + '<form id="jf"><label class="fld">' + esc(m.yourName) + '<input id="nm" maxlength="80" autocomplete="given-name" value="' + esc(mine ? "" : "") + '" required></label>'
+          + '<div class="seg" role="radiogroup"><button type="button" class="on" data-r="yes">' + esc(m.rsvpYes) + '</button><button type="button" data-r="no">' + esc(m.rsvpNo) + '</button></div>'
+          + '<label class="tog"><input type="checkbox" id="fu"><span>' + esc(m.followupLbl) + '</span></label>'
+          + '<p class="note">' + esc(m.giftNotice) + '<br>' + esc(m.privacyNote) + '</p>'
+          + '<button class="btn dark" type="submit">' + esc(m.send) + '</button><p class="lead" id="msg" role="status" style="margin-top:10px"></p></form>';
+        var rsvp = "yes";
+        Array.prototype.forEach.call(page.querySelectorAll("[data-r]"), function(b){ b.addEventListener("click", function(){ rsvp = b.getAttribute("data-r");
+          Array.prototype.forEach.call(page.querySelectorAll("[data-r]"), function(x){ x.classList.toggle("on", x === b); }); }); });
+        $("jf").addEventListener("submit", function(ev){ ev.preventDefault();
+          rpc("salon_join", { p_invite: P.i, p_name: $("nm").value, p_rsvp: rsvp, p_followup: $("fu").checked }).then(function(r){
+            if (r.rsvp === "no") { page.innerHTML = card + '<p class="note">' + esc(m.rsvpNoDone) + '</p>'; return; }
+            if (r.status === "approved") { location.replace(location.pathname + "?s=" + r.salon + "&lang=" + lang); return; }
+            page.innerHTML = card + '<p class="note">' + esc(m.pending) + '</p>';
+          }, function(e){ var s = String(e && e.message); $("msg").textContent = /full/.test(s) ? m.full : /closed/.test(s) ? m.expired : m.err; });
+        });
+      }, fail);
+    }, fail);
+  }
+
+  // ------------------------------------------------------------ collezione privata
+  var C = null, tab = "all";
+  function salon(){
+    var u = UQG.user();
+    if (!u) { page.innerHTML = head(m.brand, m.collection, esc(m.noAccess)) + '<p><button class="btn dark" type="button" id="in">' + esc(m.signin) + '</button></p>';
+      $("in").addEventListener("click", function(){ UQG.login({ title: m.brand }); }); return; }
+    rpc("salon_catalog", { p_salon: P.s }).then(function(c){
+      if (c.access !== "approved") { page.innerHTML = head(m.brand, c.name || m.collection) + '<p class="note">' + esc(c.access === "pending" ? m.pending : c.access === "closed" || c.closed ? m.closed : m.noAccess) + '</p>'; return; }
+      C = c; draw();
+      if (P.p) { var code = P.p; P.p = ""; openCode(code); }
+    }, fail);
+  }
+  function draw(){
+    var c = C, items = tab === "wish" ? c.items.filter(function(x){ return x.wish; }) : c.items;
+    page.innerHTML = head(m.brand, c.name, esc(c.seller.name) + ' · ' + esc(when(c.starts_at, c.tz)))
+      + (c.gift_notice ? '<p class="note">' + esc(m.giftNotice) + '</p>' : '')
+      + '<p class="lead" style="font-size:13px">' + esc(fill(m.until, { d: when(c.catalog_until, c.tz, true) })) + '</p>'
+      + '<form class="find" id="ff"><input id="code" placeholder="' + esc(m.codePh) + '" aria-label="' + esc(m.findCode) + '" maxlength="16" autocomplete="off"><button class="btn" type="submit">' + esc(m.go) + '</button></form>'
+      + '<p class="lead" style="font-size:13px;margin-top:-8px">' + esc(m.findCode) + '</p><p class="lead" id="msg" role="status"></p>'
+      + '<div class="seg"><button type="button" data-t="all" class="' + (tab === "all" ? "on" : "") + '">' + esc(m.all) + '</button><button type="button" data-t="wish" class="' + (tab === "wish" ? "on" : "") + '">♡ ' + esc(m.wishlist) + '</button></div>'
+      + (items.length ? '<div class="pg">' + items.map(function(x){
+          return '<div class="pc" role="button" tabindex="0" data-id="' + x.id + '"><div class="ph" data-ph="' + (x.has_photo ? x.id : "") + '">' + (x.has_photo ? "" : "◇") + '</div>'
+            + '<div class="tx"><b dir="auto">' + esc(x.name) + '</b><small>' + esc(money(x.price_cents, x.currency)) + '</small></div>'
+            + '<button class="heart" type="button" data-w="' + x.id + '" aria-pressed="' + x.wish + '" aria-label="' + esc(x.wish ? m.saved : m.save) + '">' + (x.wish ? "♥" : "♡") + '</button></div>';
+        }).join("") + '</div>' : '<p class="note">' + esc(m.wishEmpty) + '</p>')
+      + '<section style="margin-top:24px"><h2>' + esc(m.jeweler) + '</h2><p class="lead" dir="auto"><b>' + esc(c.seller.name) + '</b>' + (c.seller.city ? ' · ' + esc(c.seller.city) : '') + '</p>'
+      + '<p class="lead">' + esc(m.privacyNote) + '</p></section>'
+      + '<section><h2>' + esc(m.settings) + '</h2><label class="tog"><input type="checkbox" id="fu"' + (c.followup_ok ? " checked" : "") + '><span>' + esc(m.followupLbl) + '</span></label>'
+      + '<label class="tog"><input type="checkbox" id="sw"' + (c.share_wishlist ? " checked" : "") + '><span>' + esc(m.shareWish) + '</span></label>'
+      + '<button class="btn" type="button" id="lv">' + esc(m.leave) + '</button></section>';
+    Array.prototype.forEach.call(page.querySelectorAll("[data-ph]"), function(el){ var id = el.getAttribute("data-ph"); if (id) photo(id).then(function(d){ if (d) el.style.backgroundImage = "url(" + d + ")"; }); });
+    Array.prototype.forEach.call(page.querySelectorAll(".pc"), function(el){ var go = function(ev){ if (ev.target.closest(".heart")) return; open(el.getAttribute("data-id")); };
+      el.addEventListener("click", go); el.addEventListener("keydown", function(ev){ if (ev.key === "Enter") go(ev); }); });
+    Array.prototype.forEach.call(page.querySelectorAll("[data-w]"), function(b){ b.addEventListener("click", function(){ wish(b.getAttribute("data-w")); }); });
+    Array.prototype.forEach.call(page.querySelectorAll("[data-t]"), function(b){ b.addEventListener("click", function(){ tab = b.getAttribute("data-t"); draw(); }); });
+    $("ff").addEventListener("submit", function(ev){ ev.preventDefault(); openCode($("code").value); });
+    $("fu").addEventListener("change", function(){ rpc("salon_prefs", { p_salon: C.id, p_followup: this.checked, p_share: null }).then(function(v){ C.followup_ok = $("fu").checked; }, fail); });
+    $("sw").addEventListener("change", function(){ rpc("salon_prefs", { p_salon: C.id, p_followup: null, p_share: this.checked }).then(function(){ C.share_wishlist = $("sw").checked; }, fail); });
+    $("lv").addEventListener("click", function(){ if (confirm(m.leaveAsk)) rpc("salon_leave", { p_salon: C.id }).then(function(){ location.href = ROOT + "me/?lang=" + lang; }, fail); });
+  }
+  var photos = {};
+  function photo(id){ if (!photos[id]) photos[id] = rpc("salon_photo", { p_salon: C.id, p_piece: id }).catch(function(){ return null; }); return photos[id]; }
+  function item(id){ return C.items.filter(function(x){ return x.id === id; })[0]; }
+  function wish(id){ var x = item(id); if (!x) return; var on = !x.wish;
+    rpc("salon_wish", { p_salon: C.id, p_piece: id, p_on: on }).then(function(){ x.wish = on; UQG.toast(on ? m.saved : m.wishlist); if ($("sheet").hidden) draw(); else { draw(); open(id); } }, fail); }
+  function openCode(code){ code = String(code || "").toUpperCase().replace(/[^A-Z0-9-]/g, ""); if (!code) return;
+    rpc("salon_find", { p_salon: C.id, p_code: code }).then(function(id){ if (id) open(id); else $("msg").textContent = m.notFound; }, fail); }
+  function open(id){
+    var x = item(id); if (!x) return; var sh = $("sheet"), f = m.f;
+    var rows = ["metal","stones","carats","treatments","origin","report","measures","delivery"].filter(function(k){ return x[k]; })
+      .map(function(k){ return '<dt>' + esc(f[k]) + '</dt><dd dir="auto">' + esc(x[k]) + '</dd>'; }).join("") + '<dt>' + esc(f.code) + '</dt><dd>' + esc(x.code) + '</dd>';
+    var buy = x.buy_url ? x.buy_url + (x.buy_url.indexOf("?") < 0 ? "?" : "&") + "utm_source=uniqaia&utm_medium=private_salon&uq_salon=" + C.id + "&uq_piece=" + encodeURIComponent(x.code) : "";
+    sh.innerHTML = '<div role="dialog" aria-modal="true" aria-label="' + esc(x.name) + '"><button class="x" type="button" id="cl" aria-label="' + esc(m.back) + '">×</button>'
+      + '<div class="big" id="bp">' + '</div><h3 dir="auto">' + esc(x.name) + '</h3>'
+      + '<p class="pr">' + esc(money(x.price_cents, x.currency)) + (x.event_price && x.list_price_cents && x.list_price_cents > x.price_cents ? '<s>' + esc(money(x.list_price_cents, x.currency)) + '</s>' : '') + '</p>'
+      + (x.event_price ? '<span class="badge">' + esc(m.eventPrice) + '</span> ' : '') + '<span class="badge">' + esc(x.in_sample ? m.inSample : m.notInSample) + '</span>'
+      + (x.description ? '<p class="lead" dir="auto" style="margin-top:12px">' + esc(x.description) + '</p>' : '') + '<dl class="dl">' + rows + '</dl>'
+      + '<div class="acts"><button class="btn" type="button" id="sw2" aria-pressed="' + x.wish + '">' + (x.wish ? "♥ " + esc(m.saved) : "♡ " + esc(m.save)) + '</button>'
+      + (buy ? '<a class="btn dark" href="' + esc(buy) + '" target="_blank" rel="noopener">' + esc(m.buy) + '</a>' : '') + '</div>'
+      + (buy ? '<p class="lead" style="font-size:13px;margin-top:8px">' + esc(m.buyNote) + '</p>' : '')
+      + '<form id="af" style="margin-top:16px"><label class="fld">' + esc(buy ? m.ask : m.buyAsk) + '<textarea id="aq" rows="3" maxlength="1000" placeholder="' + esc(m.askPh) + '" required></textarea></label>'
+      + '<button class="btn" type="submit">' + esc(m.ask) + '</button><p class="lead" id="am" role="status"></p></form></div>';
+    sh.hidden = false; document.body.style.overflow = "hidden";
+    if (x.has_photo) photo(x.id).then(function(d){ if (d && $("bp")) $("bp").style.backgroundImage = "url(" + d + ")"; });
+    var close = function(){ sh.hidden = true; sh.innerHTML = ""; document.body.style.overflow = ""; };
+    $("cl").addEventListener("click", close); sh.onclick = function(ev){ if (ev.target === sh) close(); };
+    $("sw2").addEventListener("click", function(){ wish(x.id); });
+    $("af").addEventListener("submit", function(ev){ ev.preventDefault(); var b = $("aq").value.trim(); if (!b) return;
+      rpc("salon_ask", { p_salon: C.id, p_piece: x.id, p_body: b }).then(function(){ $("aq").value = ""; $("am").textContent = m.askSent; }, function(){ $("am").textContent = m.err; }); });
+  }
+
+  // ------------------------------------------------------------ hostess
+  function giftText(v){
+    var a = function(c){ return money(c, v.currency); };
+    if (v.gift_kind === "none") return m.giftNone;
+    var s = v.gift_kind === "fixed" ? fill(m.giftFixed, { a: a(v.gift_fixed_cents || 0) }) : fill(m.giftPct, { p: String(+v.gift_percent || 0), s: v.seller });
+    if (v.gift_min_cents) s += ". " + fill(m.giftMin, { a: a(v.gift_min_cents) });
+    if (v.gift_max_cents) s += ". " + fill(m.giftMax, { a: a(v.gift_max_cents) });
+    if (v.excluded) s += ". " + m.giftExcl;
+    return s + ".";
+  }
+  function host(){
+    rpc("host_view", { p_token: P.h }).then(function(v){
+      if (!v) { page.innerHTML = head(m.brand, m.brand) + '<p class="note">' + esc(m.invalid) + '</p>'; return; }
+      if (!explicit && ST[v.lang] && v.lang !== lang) setLang(v.lang);
+      var top = head(m.hostT, v.name, esc(fill(m.hostLead, { s: v.seller }))) + '<p class="lead"><b>' + esc(when(v.starts_at, v.tz)) + '</b></p>'
+        + '<section><h2>' + esc(m.giftT) + '</h2><p class="lead" style="color:var(--ink)">' + esc(giftText(v)) + '</p><p class="lead" style="font-size:13px">' + esc(m.giftRules) + '</p></section>';
+      if (v.status === "cancelled") { page.innerHTML = top + '<p class="note">' + esc(m.cancelled) + '</p>'; return; }
+      if (!v.accepted) {
+        page.innerHTML = top + '<section><label class="tog"><input type="checkbox" id="sn" checked><span>' + esc(m.showName) + '</span></label>'
+          + '<p class="note">' + esc(m.hostPrivacy) + '</p><button class="btn dark" type="button" id="ok">' + esc(m.hostAccept) + '</button><p class="lead" id="msg" role="status"></p></section>';
+        $("ok").addEventListener("click", function(){ this.disabled = true; rpc("host_accept", { p_token: P.h, p_show_name: $("sn").checked }).then(function(){ UQG.toast(m.hostAccepted); host(); }, fail); });
+        return;
+      }
+      var wa = v.invite_url ? fill(m.waText, { s: v.seller, d: when(v.starts_at, v.tz), u: v.invite_url }) : "";
+      page.innerHTML = top
+        + (v.invite_url ? '<section><h2>' + esc(m.inviteLink) + '</h2><div class="row"><input readonly id="iu" value="' + esc(v.invite_url) + '" aria-label="' + esc(m.inviteLink) + '"><button class="btn" type="button" id="cp">' + esc(m.copy) + '</button></div>'
+          + '<div class="acts" style="margin-top:10px"><a class="btn dark" href="https://wa.me/?text=' + encodeURIComponent(wa) + '" target="_blank" rel="noopener">' + esc(m.whatsapp) + '</a><button class="btn" type="button" id="img">' + esc(m.image) + '</button></div>'
+          + '<div class="qr">' + UQQR.svg(v.invite_url, { margin: 2 }) + '</div><p class="note">' + esc(m.addressNote) + '</p></section>' : '')
+        + '<section><h2>' + esc(fill(m.confirmed, { n: v.confirmed })) + (v.max_guests ? esc(fill(m.ofMax, { m: v.max_guests })) : '') + '</h2>'
+        + (v.pending.length ? '<p class="eyebrow">' + esc(m.toApprove) + '</p>' + v.pending.map(function(g){ return '<div class="gl"><span dir="auto">' + esc(g.name || "—") + '</span><span class="acts">'
+            + '<button class="btn sm dark" type="button" data-a="approved" data-u="' + g.user_id + '">' + esc(m.approve) + '</button><button class="btn sm" type="button" data-a="declined" data-u="' + g.user_id + '">' + esc(m.refuse) + '</button></span></div>'; }).join("") : '')
+        + '</section><section><h2>' + esc(m.giftNow) + '</h2>' + (v.after && v.gift ? '<span class="amt">' + esc(money(v.gift.final_cents != null ? v.gift.final_cents : v.gift.gift_cents, v.gift.currency)) + '</span><span class="badge">' + esc(m.gs[v.gift.status] || v.gift.status) + '</span>'
+          : '<p class="lead">' + esc(m.giftAfter) + '</p>') + '<p class="lead" style="font-size:13px;margin-top:10px">' + esc(m.hostPrivacy) + '</p></section><p class="lead" id="msg" role="status"></p>';
+      if ($("cp")) $("cp").addEventListener("click", function(){ var i = $("iu"); i.select(); var done = function(){ UQG.toast(m.copied); }; if (navigator.clipboard) navigator.clipboard.writeText(i.value).then(done, done); else { try { document.execCommand("copy"); } catch(e){} done(); } });
+      if ($("img")) $("img").addEventListener("click", function(){ invitationImage(v); });
+      Array.prototype.forEach.call(page.querySelectorAll("[data-a]"), function(b){ b.addEventListener("click", function(){ b.disabled = true;
+        rpc("host_decide", { p_token: P.h, p_user: b.getAttribute("data-u"), p_status: b.getAttribute("data-a") }).then(host, fail); }); });
+    }, fail);
+  }
+  // immagine dell'invito da condividere (1080×1350), senza indirizzo
+  function invitationImage(v){
+    var cv = document.createElement("canvas"), W = 1080, H = 1350; cv.width = W; cv.height = H; var c = cv.getContext("2d"), cs = getComputedStyle(document.body);
+    var disp = cs.getPropertyValue("--display").trim() || "Georgia, serif", body = cs.getPropertyValue("--body").trim() || "Helvetica, sans-serif";
+    c.fillStyle = "#F8F2EB"; c.fillRect(0, 0, W, H); c.strokeStyle = "#A47F3A"; c.lineWidth = 2; c.strokeRect(40, 40, W - 80, H - 80);
+    c.textAlign = "center"; c.direction = lang === "ar" ? "rtl" : "ltr";
+    var line = function(txt, y, font, color, ls){ c.font = font; c.fillStyle = color; try { c.letterSpacing = (ls || 0) + "px"; } catch(e){} c.fillText(txt, W / 2, y); };
+    line("UNIQAIA", 150, "500 58px " + disp, "#1D1A1F", 14);
+    line(m.inviteEyebrow.toUpperCase(), 250, "500 26px " + body, "#8C6A2B", 6);
+    line(m.brand, 350, "400 84px " + disp, "#1D1A1F", 0);
+    line(v.name, 430, "500 40px " + body, "#1D1A1F", 0);
+    line(m.invLine, 490, "400 30px " + body, "#5B5560", 0);
+    if (v.show_name && v.hostess) line(fill(m.hostedBy, { h: v.hostess }), 560, "400 32px " + body, "#1D1A1F", 0);
+    line(fill(m.presentedBy, { s: v.seller }), 610, "400 32px " + body, "#1D1A1F", 0);
+    line(when(v.starts_at, v.tz), 680, "600 34px " + body, "#1D1A1F", 0);
+    UQQR.draw(c, v.invite_url, W / 2 - 170, 740, 340, { margin: 2, light: "#F8F2EB", dark: "#1D1A1F" });
+    line(m.accept, 1135, "500 30px " + body, "#8C6A2B", 2);
+    line(m.privateOnly, 1210, "400 24px " + body, "#5B5560", 2);
+    cv.toBlob(function(b){
+      var file = new File([b], "private-salon.png", { type: "image/png" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], title: m.brand }).catch(function(){}); return; }
+      var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "private-salon.png"; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+    }, "image/png");
+  }
+})();
+</script>
+</body></html>

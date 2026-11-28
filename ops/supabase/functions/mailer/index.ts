@@ -12,6 +12,9 @@
 // Versione 9 (15/11/2026, richiesta di Elena): niente nome, indirizzo e partita IVA nemmeno nel piè di pagina delle altre email.
 // Versione 10 (15/11/2026, richiesta di Elena): firma «Uniqaia Team» al posto di «Elena Goglio · Uniqaia», frasi dei seller al plurale.
 // Versione 11 (16/11/2026, OK di Elena): russo e arabo dei promemoria corretti da Traduzioni (TR-012), con gli spazi non separabili nel russo.
+// Versione 12 (28/11/2026, anteprima del Private Salon, NON pubblicata: serve l'OK di Elena): link personale alla hostess (salon_host),
+// ringraziamento il giorno dopo (salon_thanks) e pezzi salvati dopo 24 ore (salon_wishlist), solo a chi l'ha accettato, con il loro piè di pagina.
+// Francese, russo e arabo da far rivedere a Traduzioni prima della pubblicazione.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
@@ -48,8 +51,32 @@ const remFootHtml = (lang: string, d: D) => {
   const f = REMFOOT[lang as L] ?? REMFOOT.en, a = (u: string, t: string) => `<a href="${esc(u)}" style="color:#8a8078">${esc(t)}</a>`;
   return `Uniqaia · ${esc(f.pre)} ${a(d.off, f.one)} · ${a(d.off_all, f.all)} · ${a(f.url, f.priv)}`;
 };
-const footFor = (tpl: string, lang: string, d: D) => isRem(tpl) ? remFoot(lang, d) : foot(lang);
-const footHtmlFor = (tpl: string, lang: string, d: D) => isRem(tpl) ? remFootHtml(lang, d) : footHtml(lang);
+// Private Salon (28/11): email alle invitate dopo la serata, solo se l'hanno chiesto. Il link spegne tutte le email automatiche (promemoria e Private Salon).
+const SALONFOOT: Record<L, { pre: string; all: string; priv: string; url: string }> = {
+  it: { pre: "Ricevi questa email perché hai partecipato a un Private Salon su Uniqaia e hai chiesto di ricevere i pezzi salvati.", all: "Non ricevere più promemoria ed email dei Private Salon", priv: "Informativa privacy", url: "https://uniqaia.com/privacy/" },
+  en: { pre: "You're receiving this email because you attended a Private Salon on Uniqaia and asked to receive the pieces you saved.", all: "Stop reminders and Private Salon emails", priv: "Privacy notice", url: "https://uniqaia.com/privacy/?lang=en" },
+  fr: { pre: "Vous recevez cet e-mail parce que vous avez participé à un Private Salon sur Uniqaia et demandé à recevoir les pièces enregistrées.", all: "Ne plus recevoir de rappels ni d'e-mails des Private Salons", priv: "Politique de confidentialité", url: "https://uniqaia.com/privacy/?lang=en" },
+  ru: { pre: "Вы получили это письмо, потому что были на\u00a0Private Salon в\u00a0Uniqaia и\u00a0попросили прислать сохранённые украшения.", all: "Отключить напоминания и\u00a0письма Private Salon", priv: "Политика конфиденциальности", url: "https://uniqaia.com/privacy/?lang=en" },
+  ar: { pre: "تتلقى هذه الرسالة لأنك حضرت Private Salon على Uniqaia وطلبت أن نرسل لك القطع التي حفظتها.", all: "إيقاف التذكيرات ورسائل Private Salon", priv: "إشعار الخصوصية", url: "https://uniqaia.com/privacy/?lang=en" },
+};
+const isSalonFu = (tpl: string) => tpl === "salon_thanks" || tpl === "salon_wishlist";
+const salonFoot = (lang: string, d: D) => { const f = SALONFOOT[lang as L] ?? SALONFOOT.en; return `Uniqaia · ${f.pre} ${f.all}: ${d.off_all} · ${f.priv}: ${f.url}`; };
+const salonFootHtml = (lang: string, d: D) => {
+  const f = SALONFOOT[lang as L] ?? SALONFOOT.en, a = (u: string, t: string) => `<a href="${esc(u)}" style="color:#8a8078">${esc(t)}</a>`;
+  return `Uniqaia · ${esc(f.pre)} ${a(d.off_all, f.all)} · ${a(f.url, f.priv)}`;
+};
+// alla hostess: perché arriva (la manda il gioielliere dal suo pannello, una volta)
+const HOSTFOOT: Record<L, (d: D) => string> = {
+  it: (d) => `Uniqaia · Ricevi questa email perché ${d.seller} ti ha indicata come hostess di un Private Salon su Uniqaia. Informativa privacy: https://uniqaia.com/privacy/`,
+  en: (d) => `Uniqaia · You're receiving this email because ${d.seller} named you as the hostess of a Private Salon on Uniqaia. Privacy notice: https://uniqaia.com/privacy/?lang=en`,
+  fr: (d) => `Uniqaia · Vous recevez cet e-mail parce que ${d.seller} vous a désignée comme hôtesse d'un Private Salon sur Uniqaia. Politique de confidentialité : https://uniqaia.com/privacy/?lang=en`,
+  ru: (d) => `Uniqaia · Вы получили это письмо, потому что ${d.seller} указал(а) вас хозяйкой Private Salon в\u00a0Uniqaia. Политика конфиденциальности: https://uniqaia.com/privacy/?lang=en`,
+  ar: (d) => `Uniqaia · تتلقين هذه الرسالة لأن ${d.seller} اختارك مضيفةً لـ Private Salon على Uniqaia. إشعار الخصوصية: https://uniqaia.com/privacy/?lang=en`,
+};
+const hostFoot = (lang: string, d: D) => (HOSTFOOT[lang as L] ?? HOSTFOOT.en)(d);
+const footFor = (tpl: string, lang: string, d: D) => isRem(tpl) ? remFoot(lang, d) : isSalonFu(tpl) ? salonFoot(lang, d) : tpl === "salon_host" ? hostFoot(lang, d) : foot(lang);
+const footHtmlFor = (tpl: string, lang: string, d: D) => isRem(tpl) ? remFootHtml(lang, d) : isSalonFu(tpl) ? salonFootHtml(lang, d)
+  : tpl === "salon_host" ? esc(hostFoot(lang, d)).replace(/(https:\/\/[^\s<]+)/g, '<a href="$1" style="color:#8a8078">$1</a>') : footHtml(lang);
 
 // giorno e ora nel fuso della persona (quello del browser quando ha creato l'account)
 const LOC: Record<L, string> = { it: "it-IT", en: "en-GB", fr: "fr-FR", ru: "ru-RU", ar: "ar-AE-u-nu-latn" };
@@ -180,6 +207,28 @@ const TPL: Record<string, Partial<Record<L, T>>> = {
     },
   },
   // allarmi tecnici di Nikita (P0/P1) per Elena: li accoda ops._email_alert solo con MAIL_MODE = live
+  // ---------- The Private Salon (28/11, anteprima). Mai l'indirizzo dell'evento: non è su Uniqaia.
+  salon_host: {
+    it: { s: (d) => `${d.seller} ti invita a ospitare un Private Salon`, b: (d) => `Ciao ${d.hostess},\n\n${d.seller} ti ha scelta come hostess di «${d.salon}», ${W(d, "it")}.\n\nDal tuo link personale accetti il ruolo, leggi le regole del dono in gioielli e inviti le tue amiche. Il link è solo tuo: non inoltrarlo.\n\nUniqaia Team`, c: (d) => ({ label: "APRI IL TUO SALON", url: d.url }) },
+    en: { s: (d) => `${d.seller} invites you to host a Private Salon`, b: (d) => `Hello ${d.hostess},\n\n${d.seller} has chosen you as the hostess of “${d.salon}”, ${W(d, "en")}.\n\nWith your personal link you can accept the role, read the jewelry gift rules and invite your friends. The link is yours only: please don't forward it.\n\nKind regards,\nUniqaia Team`, c: (d) => ({ label: "OPEN YOUR SALON", url: d.url }) },
+    fr: { s: (d) => `${d.seller} vous invite à recevoir un Private Salon`, b: (d) => `Bonjour ${d.hostess},\n\n${d.seller} vous a choisie comme hôtesse de « ${d.salon} », ${W(d, "fr")}.\n\nAvec votre lien personnel, vous acceptez le rôle, lisez les règles du cadeau en bijoux et invitez vos amies. Ce lien est personnel : merci de ne pas le transférer.\n\nUniqaia Team`, c: (d) => ({ label: "OUVRIR VOTRE SALON", url: d.url }) },
+    ru: { s: (d) => `${d.seller} приглашает вас провести Private Salon`, b: (d) => `Здравствуйте, ${d.hostess}!\n\n${d.seller} выбрал(а) вас хозяйкой вечера «${d.salon}», ${W(d, "ru")}.\n\nПо\u00a0личной ссылке вы можете принять роль, прочитать правила подарка украшениями и\u00a0пригласить подруг. Ссылка только для вас: не\u00a0пересылайте её.\n\nКоманда Uniqaia`, c: (d) => ({ label: "ОТКРЫТЬ ВАШ SALON", url: d.url }) },
+    ar: { s: (d) => `${d.seller} يدعوك لاستضافة Private Salon`, b: (d) => `مرحبًا ${d.hostess}،\n\nاختارك ${d.seller} مضيفةً لأمسية «${d.salon}»، ${W(d, "ar")}.\n\nمن خلال رابطك الشخصي تقبلين الدور وتقرئين قواعد الهدية من المجوهرات وتدعين صديقاتك. الرابط خاص بك: يُرجى عدم إعادة توجيهه.\n\nفريق Uniqaia`, c: (d) => ({ label: "افتحي صالونك", url: d.url }) },
+  },
+  salon_thanks: {
+    it: { s: (d) => `Grazie per la serata: ${d.salon}`, b: (d) => `Ciao,\n\ngrazie per aver partecipato a «${d.salon}»${d.hostess ? ", ospitata da " + d.hostess : ""}, con ${d.seller}.\n\nLa collezione privata resta aperta ancora per qualche giorno: puoi rivedere i pezzi e la tua wishlist e fare domande al gioielliere.\n\nUniqaia Team`, c: (d) => ({ label: "RIVEDI LA COLLEZIONE", url: d.url }) },
+    en: { s: (d) => `Thank you for the evening: ${d.salon}`, b: (d) => `Hello,\n\nthank you for attending “${d.salon}”${d.hostess ? ", hosted by " + d.hostess : ""}, with ${d.seller}.\n\nThe private collection stays open for a few more days: you can look at the pieces and your wishlist again and ask the jeweler your questions.\n\nKind regards,\nUniqaia Team`, c: (d) => ({ label: "SEE THE COLLECTION", url: d.url }) },
+    fr: { s: (d) => `Merci pour cette soirée : ${d.salon}`, b: (d) => `Bonjour,\n\nmerci d'avoir participé à « ${d.salon} »${d.hostess ? ", chez " + d.hostess : ""}, avec ${d.seller}.\n\nLa collection privée reste ouverte encore quelques jours : vous pouvez revoir les pièces et votre wishlist et poser vos questions au joaillier.\n\nUniqaia Team`, c: (d) => ({ label: "REVOIR LA COLLECTION", url: d.url }) },
+    ru: { s: (d) => `Спасибо за вечер: ${d.salon}`, b: (d) => `Здравствуйте!\n\nСпасибо, что были на\u00a0вечере «${d.salon}»${d.hostess ? " у\u00a0" + d.hostess : ""} с\u00a0${d.seller}.\n\nЧастная коллекция открыта ещё несколько дней: вы можете снова посмотреть украшения и\u00a0свой список желаний и\u00a0задать вопросы ювелиру.\n\nКоманда Uniqaia`, c: (d) => ({ label: "ОТКРЫТЬ КОЛЛЕКЦИЮ", url: d.url }) },
+    ar: { s: (d) => `شكرًا على الأمسية: ${d.salon}`, b: (d) => `مرحبًا،\n\nشكرًا لحضورك «${d.salon}»${d.hostess ? " لدى " + d.hostess : ""} مع ${d.seller}.\n\nتبقى المجموعة الخاصة متاحة لبضعة أيام أخرى: يمكنك مشاهدة القطع وقائمة أمنياتك من جديد وطرح أسئلتك على الجوهري.\n\nفريق Uniqaia`, c: (d) => ({ label: "شاهدي المجموعة", url: d.url }) },
+  },
+  salon_wishlist: {
+    it: { s: (d) => `I pezzi che hai salvato: ${d.salon}`, b: (d) => `Ciao,\n\necco i pezzi che hai salvato durante «${d.salon}» con ${d.seller}:\n\n${d.items}\n\nPer acquistarli o chiedere un consiglio apri la collezione: compri direttamente dal gioielliere.\n\nUniqaia Team`, c: (d) => ({ label: "APRI LA COLLEZIONE", url: d.url }) },
+    en: { s: (d) => `The pieces you saved: ${d.salon}`, b: (d) => `Hello,\n\nhere are the pieces you saved during “${d.salon}” with ${d.seller}:\n\n${d.items}\n\nTo buy them or ask for advice, open the collection: you buy directly from the jeweler.\n\nKind regards,\nUniqaia Team`, c: (d) => ({ label: "OPEN THE COLLECTION", url: d.url }) },
+    fr: { s: (d) => `Les pièces que vous avez enregistrées : ${d.salon}`, b: (d) => `Bonjour,\n\nvoici les pièces que vous avez enregistrées pendant « ${d.salon} » avec ${d.seller} :\n\n${d.items}\n\nPour les acheter ou demander un conseil, ouvrez la collection : vous achetez directement auprès du joaillier.\n\nUniqaia Team`, c: (d) => ({ label: "OUVRIR LA COLLECTION", url: d.url }) },
+    ru: { s: (d) => `Сохранённые вами украшения: ${d.salon}`, b: (d) => `Здравствуйте!\n\nВот украшения, которые вы сохранили на\u00a0вечере «${d.salon}» с\u00a0${d.seller}:\n\n${d.items}\n\nЧтобы купить их или получить совет, откройте коллекцию: вы покупаете напрямую у\u00a0ювелира.\n\nКоманда Uniqaia`, c: (d) => ({ label: "ОТКРЫТЬ КОЛЛЕКЦИЮ", url: d.url }) },
+    ar: { s: (d) => `القطع التي حفظتها: ${d.salon}`, b: (d) => `مرحبًا،\n\nإليك القطع التي حفظتها خلال «${d.salon}» مع ${d.seller}:\n\n${d.items}\n\nلشرائها أو طلب نصيحة، افتحي المجموعة: تشترين مباشرة من الجوهري.\n\nفريق Uniqaia`, c: (d) => ({ label: "افتحي المجموعة", url: d.url }) },
+  },
   ops_alert: {
     it: {
       s: (d) => (d.kind === "resolved" ? `[Uniqaia · risolto] ${d.title}` : `[Uniqaia · ${d.severity}] ${d.title}`).slice(0, 180),
@@ -225,13 +274,17 @@ Deno.serve(async (req) => {
     if (!t) { await sb.from("outbox").update({ status: "failed", error: "modello sconosciuto" }).eq("id", r.id); failed++; continue; }
     const d: D = Object.fromEntries(Object.entries(r.data ?? {}).map(([k, v]) => [k, String(v ?? "")]));
     d.contact = d.contact || d.brand;
+    // Private Salon: elenco dei pezzi salvati, con il prezzo nella lingua dell'email
+    const items = (r.data ?? {}).items;
+    if (Array.isArray(items)) d.items = items.map((x: { name: string; price_cents: number | null; currency: string }) => "· " + x.name + (x.price_cents != null
+      ? " — " + new Intl.NumberFormat(LOC[r.lang as L] ?? "en-GB", { style: "currency", currency: x.currency || "EUR", maximumFractionDigits: x.price_cents % 100 ? 2 : 0 }).format(x.price_cents / 100) : "")).join("\n");
     const lq = r.lang === "it" ? "" : `&lang=${r.lang}`;
     if (d.token) d.link = `${base}/join/?t=${d.token}${lq}`;
     if (d.slug && d.key) d.panel = `${base}/${d.slug}/panel/?k=${d.key}`;
     if (d.pay_token) d.pay = `${base}/pay/?t=${d.pay_token}`;
     const subject = t.s(d), cta = t.c ? t.c(d) : null;
     // promemoria senza i due link per spegnerli: non partono (LEG-015, E.7)
-    if (isRem(r.template) && (!d.off || !d.off_all)) { await sb.from("outbox").update({ status: "failed", error: "mancano i link per spegnere i promemoria" }).eq("id", r.id); failed++; continue; }
+    if ((isRem(r.template) && (!d.off || !d.off_all)) || (isSalonFu(r.template) && !d.off_all)) { await sb.from("outbox").update({ status: "failed", error: "mancano i link per spegnere i promemoria" }).eq("id", r.id); failed++; continue; }
     const text = t.b(d) + (cta ? `\n\n${cta.label}:\n${cta.url}` : "") + "\n\n--\n" + footFor(r.template, r.lang, d);
     if (!live) { await sb.from("outbox").update({ status: "held", subject }).eq("id", r.id); held++; continue; }
     try {

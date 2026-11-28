@@ -26,6 +26,7 @@
 (function(){
   var CFG = {"url":"{{URL}}","key":"{{KEY}}","base":"{{BASE}}","lang":"{{LANG}}"};
   var ROOT = "{{BASE}}/live";   // radice del sito, con la barra finale
+  var SALON = null;   // 28/11 · The Private Salon: «My Jewelry Salon»; build.mjs lo riempie solo con UQ_SALON=1
   var TT = {{T}};
   // Testi del Legal (LEG-015, sezione D): My Invitations senza premi, conferma della cancellazione. Francese, russo e arabo da rivedere a Traduzioni.
   var ME = {
@@ -83,6 +84,7 @@
       page.innerHTML = '<h1>' + esc(m.title) + '</h1><p class="who">' + esc(p.email || "") + '</p>' + (offMsg ? '<p class="note">' + esc(offMsg) + '</p>' : '')
         + '<section><h2>' + esc(m.saved) + '</h2>' + (rows || '<p class="lead">' + esc(m.empty) + '</p><p><a class="btn" href="' + ROOT + '?lang=' + lang + '">' + esc(m.browse) + '</a></p>')
         + '<p style="margin-top:16px"><label class="tog"><input type="checkbox" id="rem"' + (p.reminders ? " checked" : "") + '><span>' + esc(m.rem) + '</span></label></p></section>'
+        + '<section id="mySalon" hidden></section>'
         // My Invitations: solo il numero, nessun premio né classifica (LEG-015, sezione D)
         + '<section><h2>' + esc(m.inv) + '</h2><p class="lead">' + esc(m.invT) + '</p><span class="me-lbl">' + esc(m.yourLink) + '</span><div class="inv"><input readonly id="invUrl" aria-label="' + esc(m.yourLink) + '" value="' + esc(inv) + '"><button class="btn" type="button" id="cp">' + esc(m.copy) + '</button><span id="shr"></span></div>'
         + '<p class="lead" style="font-size:13px;margin-top:8px">' + esc(m.yourCode.replace("{c}", p.ref_code || "")) + '</p>'
@@ -90,6 +92,13 @@
         + '<section class="acts"><button class="btn" type="button" id="out">' + esc(m.signout) + '</button><button class="btn danger" type="button" id="del">' + esc(m.del) + '</button></section>'
         + '<div class="note" id="delBox" hidden><p style="margin:0 0 12px">' + esc(m.delAsk) + '</p><div class="acts"><button class="btn danger" type="button" id="delYes">' + esc(m.delYes) + '</button><button class="btn" type="button" id="delNo">' + esc(m.delNo) + '</button></div></div>'
         + '<p class="lead" id="msg" role="status"></p>';
+      if (SALON) UQG.rpc("salon_mine").then(function(l){ var s = SALON[lang] || SALON.en, box = $("mySalon"); if (!box || !l || !l.length) return;
+        box.innerHTML = '<h2>' + esc(s.meT) + '</h2><p class="lead">' + esc(s.meLead) + '</p>' + l.map(function(x){
+          var ok = x.status === "approved" && x.open, lab = ok ? s.meOpen : (x.status === "pending" && x.open ? s.meWaiting : s.meClosed);
+          return '<div class="sl"><div class="d"><small>' + esc(fmt(x.starts_at, { weekday:"short" })) + '</small><b>' + esc(fmt(x.starts_at, { day:"numeric" })) + '</b></div><div class="t">'
+            + (ok ? '<a href="' + ROOT + 'salon/?s=' + esc(x.id) + '&lang=' + lang + '">' : '<span>') + '<b dir="auto">' + esc(x.name) + '</b><small>' + esc(fmt(x.starts_at, { month:"long" })) + ' · ' + esc(x.seller || "")
+            + (x.wishes ? ' · ' + esc(s.wishN.replace("{n}", x.wishes)) : '') + '</small>' + (ok ? '</a>' : '</span>') + '</div><span class="salst" style="font-size:12.5px;color:var(--muted);white-space:nowrap">' + esc(lab) + '</span></div>'; }).join("");
+        box.hidden = false; }, function(){});
       Array.prototype.forEach.call(page.querySelectorAll(".rm"), function(b){ b.addEventListener("click", function(){ b.disabled = true; UQG.rpc("save_life", { p_kind: b.getAttribute("data-k"), p_id: b.getAttribute("data-id"), p_on: false }).then(render, function(){ b.disabled = false; $("msg").textContent = m.err; }); }); });
       Array.prototype.forEach.call(page.querySelectorAll("[data-r]"), function(c){ c.addEventListener("change", function(){
         var row = c.closest(".rr"), a = row.querySelector('[data-r="24"]'), b = row.querySelector('[data-r="15"]');

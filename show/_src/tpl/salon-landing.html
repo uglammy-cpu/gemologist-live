@@ -1,0 +1,54 @@
+<!doctype html><html lang="en"><head>{{HEAD}}<title>The Private Salon · Uniqaia</title><style>{{CSS}}</style><style>
+/* 28/11 · The Private Salon: pagina di presentazione (/private-salon/), 5 lingue dai testi di salon.txt. Fase 1: non indicizzata finché Elena non decide. */
+.pl h1{font-family:var(--display);font-weight:400;font-size:clamp(34px,8vw,58px);line-height:1.05;margin:10px 0 10px}
+.pl .lead{color:var(--muted);font-size:17px;line-height:1.55;margin:0 0 18px;max-width:620px}
+.pl .hero{background:#F8F2EB;border:1px solid #E6D8C3;border-radius:26px;padding:34px 24px;margin:18px 0 8px}
+.pl .ey{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold-edge)}
+.pl h2{font-family:var(--display);font-weight:400;font-size:30px;margin:30px 0 14px}
+.stp{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.stp div{border:1px solid var(--line);border-radius:18px;padding:18px}.stp i{font-style:normal;font-family:var(--display);font-size:30px;color:var(--gold-edge)}
+.stp b{display:block;font-weight:500;font-size:16.5px;margin:6px 0 4px}.stp p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.5}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:30px}
+.two>div{border:1px solid var(--line);border-radius:22px;padding:22px;background:var(--paper)}
+.two h3{font-family:var(--display);font-weight:400;font-size:26px;margin:0 0 6px}.two p{color:var(--muted);font-size:15px;line-height:1.5;margin:0 0 14px}
+.two ul{margin:0 0 16px;padding-inline-start:20px;font-size:14.5px;line-height:1.6}
+.lk{display:flex;gap:8px;flex-wrap:wrap}.lk input{flex:1 1 200px;min-height:46px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font:inherit;font-size:15px}
+.safe{background:var(--soft);border-radius:14px;padding:14px 16px;font-size:14px;line-height:1.55;margin:26px 0 10px}
+.langs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 0}.langs a{font-size:13px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;text-decoration:none;color:inherit}.langs a.on{background:var(--gold-ink);color:var(--gold-hi);border-color:var(--gold-ink)}
+</style></head>
+<body class="vetrina">
+<header class="topv wrap"><div class="col"><div class="brand"><a class="logo" href="{{BASE}}/live" aria-label="Uniqaia"><!--LOGO--></a></div></div></header>
+<main class="wrap"><div class="col pl" id="page"></div></main>
+<footer class="wrap" id="foot"></footer>
+<script>
+{{LKJS}}
+(function(){
+  var CFG = {"url":"{{URL}}","key":"{{KEY}}","base":"{{BASE}}"};
+  var ROOT = "{{BASE}}/live";
+  var TT = {{T}}, ST = {{SALONT}}, NAMES = { en:"English", it:"Italiano", fr:"Français", ru:"Русский", ar:"العربية" };
+  var Q = new URLSearchParams(location.search), $ = function(id){ return document.getElementById(id); };
+  var lang = (Q.get("lang") || "").toLowerCase();
+  if (!ST[lang]) { try { lang = localStorage.getItem("vetrina-lang") || ""; } catch(e){} }
+  if (!ST[lang]) { var nav = (navigator.language || "en").slice(0, 2).toLowerCase(); lang = ST[nav] ? nav : "en"; }
+  var esc = function(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]; }); };
+  function draw(){
+    var m = ST[lang], t = TT[lang] || TT.en;
+    document.documentElement.lang = lang; document.documentElement.dir = lang === "ar" ? "rtl" : "ltr"; document.title = m.brand + " · Uniqaia";
+    $("page").innerHTML = '<div class="hero"><div class="ey">' + esc(m.brand) + '</div><h1>' + esc(m.lTag) + '</h1><p class="lead">' + esc(m.lLead) + '</p>'
+      + '<div class="langs">' + Object.keys(ST).map(function(k){ return '<a href="?lang=' + k + '" data-l="' + k + '" class="' + (k === lang ? "on" : "") + '">' + NAMES[k] + '</a>'; }).join("") + '</div></div>'
+      + '<h2>' + esc(m.expT) + '</h2><div class="stp">' + m.steps.map(function(s, i){ return '<div><i>' + (i + 1) + '</i><b>' + esc(s[0]) + '</b><p>' + esc(s[1]) + '</p></div>'; }).join("") + '</div>'
+      + '<div class="two"><div id="invited"><h3>' + esc(m.invitedT) + '</h3><p>' + esc(m.invitedL) + '</p><div class="lk"><input id="lnk" placeholder="' + esc(m.invitedHelp) + '" aria-label="' + esc(m.invitedHelp) + '"><button class="btn dark" type="button" id="go">' + esc(m.invitedCta) + '</button></div><p id="bad" style="margin:8px 0 0" role="status"></p></div>'
+      + '<div id="jeweler"><h3>' + esc(m.jewelerT) + '</h3><p>' + esc(m.jewelerL) + '</p><ul>' + m.jPoints.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join("") + '</ul><a class="btn dark" href="' + ROOT + 'join/?lang=' + lang + '#salon">' + esc(m.jewelerCta) + '</a></div></div>'
+      + '<p class="safe">' + esc(m.safety) + '</p>';
+    $("foot").innerHTML = uqFoot(t);
+    Array.prototype.forEach.call(document.querySelectorAll("[data-l]"), function(a){ a.addEventListener("click", function(e){ e.preventDefault(); lang = a.getAttribute("data-l"); try { localStorage.setItem("vetrina-lang", lang); } catch(x){} history.replaceState(null, "", "?lang=" + lang); draw(); }); });
+    $("go").addEventListener("click", function(){
+      var v = $("lnk").value.trim(), k = (v.match(/[?&]i=([a-f0-9]{24})/) || v.match(/^([a-f0-9]{24})$/) || [])[1];
+      if (!k) { $("bad").textContent = m.invitedBad; return; }
+      location.href = ROOT + "salon/?i=" + k + "&lang=" + lang;
+    });
+  }
+  draw();
+})();
+</script>
+</body></html>

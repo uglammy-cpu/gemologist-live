@@ -16,6 +16,10 @@ const ROOT = path.resolve(HERE, "..", "..");         // radice del repository
 // Al lancio con i gioiellieri veri: mettere DEMO = false (toglie noindex, riapre robots.txt e nasconde la riga in fondo alle pagine).
 const DEMO = false;   // spenta il 9/11/2026 (Elena, LEG-005 punto 16): niente più riga «Vetrina dimostrativa», sito indicizzabile
 const DEMO_META = DEMO ? '<meta name="robots" content="noindex,nofollow">' : "";
+// 28/11 · The Private Salon (fase 1, anteprima sul ramo anteprima/private-salon): spento finché Elena non dà l'OK.
+// Con UQ_SALON=1 genera /salon/ (invitate e hostess), /private-salon/ (presentazione), /<slug>/salon/ (seller) e i ganci in home, /join, /me e pannello.
+// Anche acceso, le funzioni del database rispondono «salon off» finché app_config PRIVATE_SALON_ON non è 'true'.
+const SALON_ON = process.env.UQ_SALON === "1";
 const DEMO_NOTE = DEMO ? '<p class="demo"><b>Demo</b><span data-t="demoNote">Vetrina dimostrativa: gioiellieri, dirette e prezzi sono esempi. Le dirette vere partono con i gioiellieri selezionati.</span></p>' : "";
 
 const common = {
@@ -66,6 +70,8 @@ const LOC = { it: "it-IT", en: "en-GB", fr: "fr-FR", ar: "ar-AE-u-nu-latn", ru: 
 
 const tpl = (n) => fs.readFileSync(path.join(HERE, "tpl", n), "utf8");
 const parts = { HEAD: tpl("head.txt"), CSS: tpl("css.txt"), LKJS: tpl("lkjs.txt"), ART: tpl("art.txt"), T: tpl("t.txt"),
+  // 28/11: testi del Private Salon (5 lingue) e generatore di QR code (vedi qr.js)
+  SALONT: tpl("salon.txt"), QR: fs.readFileSync(path.join(HERE, "qr.js"), "utf8"),
   // 15/11: crescita dell'audience (Remind Me, accesso spettatori, Share, referral), vedi growth.js
   GROWTH: fs.readFileSync(path.join(HERE, "growth.js"), "utf8"),
   // The Jeweler's Wheel: pop-up di benvenuto della pagina /join (script autonomo, vedi wheel.js)
@@ -142,6 +148,32 @@ function coverSrc(t, P, id) { return coverFile[id] ? `${t.site}${P}/img/${coverF
 const photoFile = {}; for (const [id, d] of Object.entries(photoByPiece)) { const f = writeImage("pieces", id, d); if (f) photoFile[id] = f; }
 const hlFile = {}; for (const h of (DATA.highlights || [])) { if (h.image) { const f = writeImage("slides", h.id, h.image); if (f) hlFile[h.id] = f; } }
 
+// 28/11 · The Private Salon: solo le chiavi che servono a ogni pagina
+const SALONT = JSON.parse(parts.SALONT);
+const salonPick = (keys) => Object.fromEntries(Object.entries(SALONT).map(([l, m]) => [l, Object.fromEntries(keys.map((k) => [k, m[k]]))]));
+function salonHome(t) {
+  const R = t.site + t.prefix + "/", S = salonPick(["hmT", "hmL", "hmLive", "hmLiveL", "hmLiveCta", "brand", "hmSalonL", "hmSalonCta", "welLine"]);
+  return `<style>.shome{border-top:1px solid var(--line);margin-top:26px;padding-top:22px}.shome h2{font-family:var(--display);font-weight:400;font-size:clamp(28px,5vw,40px);margin:0 0 6px}
+.shome>p{color:var(--muted);margin:0 0 16px;font-size:15px}.shome .g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.shome .g2>a{display:block;border:1px solid var(--line);border-radius:20px;padding:20px;text-decoration:none;color:inherit;background:var(--paper)}.shome .g2>a.sal{background:#F8F2EB;border-color:#E6D8C3}
+.shome b{display:block;font-family:var(--display);font-weight:400;font-size:24px;margin:0 0 6px}.shome small{display:block;color:var(--muted);font-size:14.5px;line-height:1.5;margin:0 0 12px}
+.shome .go{font-weight:600;font-size:14px;color:var(--gold-ink)}.wsalon{text-align:center;margin:6px 0 0;font-size:13px}.wsalon a{color:inherit}</style>
+<script>(function(){
+  var S = ${JSON.stringify(S)}, R = ${JSON.stringify(R)};
+  var L = function(){ var l = document.documentElement.lang; return S[l] ? l : "en"; };
+  var esc = function(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]; }); };
+  function draw(){ var l = L(), s = S[l], c = document.getElementById("cta"), x = document.getElementById("salonHome"); if (!c) return;
+    if (!x) { x = document.createElement("section"); x.id = "salonHome"; x.className = "shome"; c.parentNode.insertBefore(x, c); }
+    x.innerHTML = '<h2>' + esc(s.hmT) + '</h2><p>' + esc(s.hmL) + '</p><div class="g2"><a href="#live"><b>' + esc(s.hmLive) + '</b><small>' + esc(s.hmLiveL) + '</small><span class="go">' + esc(s.hmLiveCta) + ' →</span></a>'
+      + '<a class="sal" href="' + R + 'private-salon/?lang=' + l + '"><b>' + esc(s.brand) + '</b><small>' + esc(s.hmSalonL) + '</small><span class="go">' + esc(s.hmSalonCta) + ' →</span></a></div>'; }
+  function wel(){ var w = document.getElementById("welcome"); if (!w || w.hidden || w.querySelector(".wsalon")) return; var f = w.querySelector(".wfoot"); if (!f) return;
+    var p = document.createElement("p"), l = L(); p.className = "wsalon"; p.innerHTML = '<a href="' + R + 'private-salon/?lang=' + l + '">' + esc(S[l].welLine) + ' →</a>'; f.parentNode.insertBefore(p, f.nextSibling); }
+  draw(); new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+  var w = document.getElementById("welcome"); if (w) new MutationObserver(wel).observe(w, { childList: true, attributes: true, attributeFilter: ["hidden"] }); wel();
+})();</script>`;
+}
+const beforeBodyEnd = (doc, add) => { const i = doc.lastIndexOf("</body>"); return doc.slice(0, i) + add + doc.slice(i); };
+
 function render(t, name, runtime) {
   const cfg = { ...common, SITE: t.site };
   const P = t.prefix; // "" oppure "/show"
@@ -151,6 +183,9 @@ function render(t, name, runtime) {
     viewer: { title: "Uniqaia · Live show", desc: "Gioielli e gemme dal vivo. Gemmologa in diretta su richiesta. Jewellery and gems live. Gemologist live on request.", url: "" },
     panel: { title: "Uniqaia · Pannello", desc: "Pannello riservato ai venditori.", url: "" },
     me: { title: "Uniqaia · My account", desc: "Your saved lives, reminders and invitations on Uniqaia.", url: "" },
+    salon: { title: "Uniqaia · The Private Salon", desc: "A private jewelry evening, by invitation.", url: "" },
+    "salon-landing": { title: "Uniqaia · The Private Salon", desc: "Your home. Your friends. Extraordinary jewelry. La tua casa. Le tue amiche. Gioielli straordinari.", url: cfg.SITE + P + "/private-salon/" },
+    "salon-seller": { title: "Uniqaia · Private Salon", desc: "Riservato ai venditori.", url: "" },
     profile: { title: "Uniqaia · Scheda del venditore", desc: "Gioielleria o Commerciante di Pietre Preziose selezionato su Uniqaia: specialità, dirette in programma, come acquistare.", url: "" },
   };
   let b = tpl(name + ".html");
@@ -164,6 +199,7 @@ function render(t, name, runtime) {
   b = b.split("var CFG = {").join('var Q = new URLSearchParams(location.search), SLUG = (location.pathname.match(/^' + esc(P) + '\\/([a-z0-9-]{2,40})(?:\\/|$)/) || [])[1] || "";\n  var CFG = {');
   // Indirizzi del sito: <prefix>/... al posto di /live/...
   const rep = [
+    ['"/live/" + CFG.slug + "/salon/?k="', '"' + P + '/" + CFG.slug + "/salon/?k="'],   // 28/11: pannello → Private Salon
     ['"/live/" + R.slug + "?s="', '"' + P + '/" + R.slug + "/?s="'],   // Raid (viewer.html)
     ['"/live/" + j.slug + "/" + s.slug + (lang', '"' + P + '/" + j.slug + "/" + s.slug + (lang'],
     ['"/live/" + CFG.slug + "/" + s.slug + (lang', '"' + P + '/" + CFG.slug + "/" + s.slug + (lang'],
@@ -431,22 +467,33 @@ self.addEventListener("fetch", function(e){
   const vet = render(t, "vetrina", {});
   if (!vet.includes(CATVAR)) throw new Error("vetrina: manca " + CATVAR);
   const vetFor = (cat) => vet.replace(CATVAR, `var CATPAGES = ${JSON.stringify(CATPAGES)}, PAGECAT = ${JSON.stringify(cat)};`).replace('var IMGV = "";', `var IMGV = ${JSON.stringify(IMGV)};`);
-  write("index.html", vimgHtml(prerenderVetrina(t, vetFor(""))));
-  write("join/index.html", render(t, "join", {}));
+  const home = vimgHtml(prerenderVetrina(t, vetFor("")));
+  write("index.html", SALON_ON ? beforeBodyEnd(home, salonHome(t)) : home);
+  const joinDoc = render(t, "join", {});
+  write("join/index.html", SALON_ON ? joinDoc.replace("var SALON = null,", () => "var SALON = " + JSON.stringify(salonPick(["brand", "hmLive", "jTwoT", "jTwoLiveL", "jTwoSalonL", "jTwoPrice", "jTwoOne", "hmSalonCta", "jChannels", "jChNote"])) + ",") : joinDoc);
   write("wheel-admin/index.html", render(t, "wheel-admin", { tokenParam: "k" }));
   write("admin/index.html", render(t, "seller-admin", { tokenParam: "k" }));
   write("pay/index.html", render(t, "pay", {}));
   // 15/11: pagina personale dello spettatore (My Saved Lives, promemoria, My Invitations); non indicizzata
-  write("me/index.html", noindex(render(t, "me", {}).replace("<!--LOGO-->", tpl("vetrina.html").match(/<a class="logo"[^>]*>([\s\S]*?)<\/a>/)[1])));
+  const LOGO = tpl("vetrina.html").match(/<a class="logo"[^>]*>([\s\S]*?)<\/a>/)[1];
+  const meDoc = noindex(render(t, "me", {}).replace("<!--LOGO-->", LOGO));
+  write("me/index.html", SALON_ON ? meDoc.replace("var SALON = null;", () => "var SALON = " + JSON.stringify(salonPick(["meT", "meLead", "meOpen", "meWaiting", "meClosed", "wishN"])) + ";") : meDoc);
   const viewer = render(t, "viewer", { tokenParam: "t" });
-  const panel = render(t, "panel", { tokenParam: "k" });
+  const panel = render(t, "panel", { tokenParam: "k" }).replace("<!--SALON-->", SALON_ON ? '<section class="card" id="salonCard" hidden><p class="eyebrow">The Private Salon</p><p class="hint" style="text-align:start">Eventi privati a casa di una hostess, con il tuo campionario: catalogo privato, inviti, wishlist, vendite e dono della hostess. Uniqaia non incassa e non prende commissioni.</p><div class="actions"><a class="btn sm dark" id="salonLink" href="#">Apri il Private Salon →</a></div></section>' : "");
+  // 28/11 · The Private Salon (solo con UQ_SALON=1): pagine non indicizzate
+  const salonSeller = SALON_ON ? noindex(render(t, "salon-seller", { tokenParam: "k" })) : "";
+  if (SALON_ON) {
+    write("salon/index.html", noindex(render(t, "salon", {}).replace("<!--LOGO-->", LOGO)));
+    write("private-salon/index.html", noindex(render(t, "salon-landing", {}).replace("<!--LOGO-->", LOGO)));
+    write("_salon-seller.html", salonSeller);
+  }
   const profile = render(t, "profile", {});
   write("_viewer.html", viewer);
   write("_panel.html", panel);
   write("_profile.html", profile);
   write("_landing.html", landingFallback(t));
   // Una cartella per ogni venditore noto (indirizzi "veri" con risposta 200); gli altri passano dal 404.html
-  for (const s of sellers) { const d = DEMO_SELLERS.includes(s), f = (x) => d ? noindex(x) : x; write(`${s}/index.html`, f(viewer)); write(`${s}/panel/index.html`, f(panel)); write(`${s}/profile/index.html`, f(profile)); }
+  for (const s of sellers) { const d = DEMO_SELLERS.includes(s), f = (x) => d ? noindex(x) : x; write(`${s}/index.html`, f(viewer)); write(`${s}/panel/index.html`, f(panel)); write(`${s}/profile/index.html`, f(profile)); if (SALON_ON) write(`${s}/salon/index.html`, salonSeller); }
   // Una pagina per ogni diretta pubblica
   const urls = [`${t.site}${P}/`, `${t.site}${P}/join/`, ...sellers.filter((s) => !DEMO_SELLERS.includes(s)).map((s) => `${t.site}${P}/${s}/profile/`)];
   for (const [cat, page] of Object.entries(CATPAGES)) { write(`c/${page}/index.html`, vimgHtml(catPageDoc(t, vetFor(cat), cat, page))); urls.push(`${t.site}${P}/c/${page}/`); }
@@ -462,7 +509,8 @@ self.addEventListener("fetch", function(e){
     }
   }
   write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${H(u)}</loc></url>`).join("\n")}\n</urlset>\n`);
-  if (P === "") write("robots.txt", DEMO ? `User-agent: *\nAllow: /\nDisallow: /*/panel/\nDisallow: /wheel-admin/\nDisallow: /admin/\nDisallow: /pay/\nDisallow: /me/\nDisallow: /social/\n` : `User-agent: *\nAllow: /\nDisallow: /*/panel/\nDisallow: /wheel-admin/\nDisallow: /admin/\nDisallow: /pay/\nDisallow: /me/\nDisallow: /social/\nSitemap: ${t.site}/sitemap.xml\n`);
+  const RB = SALON_ON ? "Disallow: /salon/\nDisallow: /*/salon/\nDisallow: /private-salon/\n" : "";
+  if (P === "") write("robots.txt", RB ? (DEMO ? `User-agent: *\nAllow: /\nDisallow: /*/panel/\nDisallow: /wheel-admin/\nDisallow: /admin/\nDisallow: /pay/\nDisallow: /me/\nDisallow: /social/\n${RB}` : `User-agent: *\nAllow: /\nDisallow: /*/panel/\nDisallow: /wheel-admin/\nDisallow: /admin/\nDisallow: /pay/\nDisallow: /me/\nDisallow: /social/\n${RB}Sitemap: ${t.site}/sitemap.xml\n`) : DEMO ? `User-agent: *\nAllow: /\nDisallow: /*/panel/\nDisallow: /wheel-admin/\nDisallow: /admin/\nDisallow: /pay/\nDisallow: /me/\nDisallow: /social/\n` : `User-agent: *\nAllow: /\nDisallow: /*/panel/\nDisallow: /wheel-admin/\nDisallow: /admin/\nDisallow: /pay/\nDisallow: /me/\nDisallow: /social/\nSitemap: ${t.site}/sitemap.xml\n`);
   // Immagini (logo, icona, anteprima, copertine, foto) condivise tra le due versioni
   if (P === "") { fs.cpSync(IMG, path.join(t.out, "img"), { recursive: true }); }
   // 404.html: instrada <prefix>/<slug>, /panel, /profile e <prefix>/<slug>/<diretta> verso le pagine giuste
@@ -471,8 +519,8 @@ self.addEventListener("fetch", function(e){
 <body><script>
 (function(){
   var m = location.pathname.match(/^${esc(P)}\\/([a-z0-9-]{2,40})(?:\\/([a-z0-9-]{2,60}))?\\/?$/);
-  if (!m || m[1] === "join" || m[1] === "img" || m[1] === "pay" || m[1] === "admin" || m[1] === "wheel-admin" || m[1] === "me") return;
-  var f = !m[2] ? "${P}/_viewer.html" : (m[2] === "panel" ? "${P}/_panel.html" : (m[2] === "profile" ? "${P}/_profile.html" : "${P}/_landing.html"));
+  if (!m || m[1] === "join" || m[1] === "img" || m[1] === "pay" || m[1] === "admin" || m[1] === "wheel-admin" || m[1] === "me"${SALON_ON ? ' || m[1] === "salon" || m[1] === "private-salon"' : ""}) return;
+  var f = !m[2] ? "${P}/_viewer.html" : (m[2] === "panel" ? "${P}/_panel.html" : (m[2] === "profile" ? "${P}/_profile.html" : ${SALON_ON ? `(m[2] === "salon" ? "${P}/_salon-seller.html" : "${P}/_landing.html")` : `"${P}/_landing.html"`}));
   fetch(f, { cache: "no-store" }).then(function(r){ return r.text(); }).then(function(h){ document.open(); document.write(h); document.close(); });
 })();
 </script><p><b>Pagina non trovata · Page not found</b><br><a href="${P}/">Vai alla vetrina · Go to the showcase</a></p></body></html>

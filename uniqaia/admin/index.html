@@ -64,6 +64,9 @@ footer{padding:22px 0 30px;font-size:12px;color:var(--muted);text-align:center;l
 .uqf a:hover,.uqf a:focus-visible{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 .uqf-links a{color:var(--ink);opacity:.82}
 .uqf-note{font-size:11px;opacity:.85}
+/* 28/11: denominazione e i due canali nel footer */
+.uqf-id .uqf-tag{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;white-space:normal}
+.uqf-ch a{font-weight:600;opacity:1}
 @media (max-width:520px){.uqf{gap:8px}.uqf p{gap:3px 13px}.uqf nav.uqf-links{display:grid;grid-template-columns:repeat(2,auto);justify-content:center;justify-items:center;gap:4px 18px}.uqf-links a{white-space:normal}}
 [hidden]{display:none!important}
 
@@ -460,7 +463,7 @@ body.dark .demo{color:rgba(247,235,203,.55)}body.dark .demo b{color:var(--gold-h
 .thanks .okc{width:54px;height:54px;border-radius:50%;background:var(--soft-2);color:var(--gold-edge);display:grid;place-items:center;font-size:26px;border:1px solid var(--gold-hi)}
 .thanks h2{font-family:var(--display);font-size:28px}
 .thanks p{color:var(--muted);max-width:380px}
-/* 7/11, Elena: sotto il logo, in tutte le pagine, «Fine Jewelry & Gemstones» e a capo «Social Live Shopping» con «Live» in rosso; le due righe centrate fra loro */
+/* 7/11, Elena: sotto il logo, in tutte le pagine, «Fine Jewelry & Gemstones» e a capo la seconda riga (dal 28/11 «Social Shopping» con «Social» in rosso, prima «Social Live Shopping»); le due righe centrate fra loro */
 .brand small{align-self:flex-start;width:max-content;max-width:100%;text-align:center}
 .brand small .tl1,.brand small .tl2{display:block;overflow:hidden;text-overflow:ellipsis}
 .brand small .tl2{margin-top:2px}
@@ -475,6 +478,15 @@ body.dark .demo{color:rgba(247,235,203,.55)}body.dark .demo b{color:var(--gold-h
 .agw>.ag.night{grid-template-columns:52px minmax(0,1fr) auto}
 .me-btn{display:inline-grid;place-items:center;padding:0}.me-btn svg{width:17px;height:17px}
 .lcta .uqg-bell{flex:1 1 auto;min-height:46px;font-size:15px;border-color:var(--ink)}.lcta .uqg-bell.on{border-color:var(--gold-ink)}
+/* 28/11 · i due ambienti di Uniqaia (Live Shopping | The Private Salon), in home, nelle categorie e nella presentazione del Private Salon */
+.macro{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.mac{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 6px;border:1px solid var(--edge,#D8CDBD);border-radius:12px;background:var(--cream,#FFFCF8);font-size:12.5px;font-weight:600;letter-spacing:.1em;line-height:1.2;text-transform:uppercase;text-align:center;color:var(--ink,#1D1A1F);text-decoration:none;transition:background .2s,border-color .2s}
+.mac svg{width:16px;height:16px;flex:none}
+.mac:hover{border-color:var(--ink,#1D1A1F)}
+.mac.on{background:var(--ink,#1D1A1F);border-color:var(--ink,#1D1A1F);color:#fff}.mac.on svg{color:var(--red,#E11D2E)}
+.mac .mac-s{display:none}
+@media (max-width:419px){.mac{font-size:11.5px;letter-spacing:.06em;gap:6px}.mac svg{width:14px;height:14px}}
+@media (max-width:359px){.mac .mac-f{display:none}.mac .mac-s{display:inline}}
 
 .sa{max-width:1240px;margin:0 auto;padding:20px 14px 80px;display:flex;flex-direction:column;gap:16px}
 .sa h1{font-family:var(--display);font-size:clamp(24px,4vw,32px)}
@@ -597,7 +609,10 @@ function lkAttachRemote(room, tiles, LK){
 // Nome, cognome e indirizzo della titolare stanno solo nelle Note legali (/note-legali/). Stile: .uqf in css.txt.
 function uqFoot(t){
   var e = function(x){ return String(x == null ? "" : x).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }, L = "https://uniqaia.com/";
-  return '<div class="uqf"><p class="uqf-id"><span class="uqf-brand">UNIQAIA</span><span>' + e(t.footVat) + '</span><a href="mailto:seller@uniqaia.com">seller@uniqaia.com</a></p>'
+  // 28/11: il link al Private Salon solo in italiano (Elena, pubblicazione del 28/11). 28/11 (brief del redesign, punto 26): denominazione «Fine Jewelry & Gemstones Social Shopping» e i due canali, prima dei link legali
+  var ps = t.ps || {}, q = t.lang ? "?lang=" + t.lang : "";
+  return '<div class="uqf"><p class="uqf-id"><span class="uqf-brand">UNIQAIA</span>' + (ps.ftTag ? '<span class="uqf-tag">' + e(ps.ftTag) + '</span>' : '') + '<span>' + e(t.footVat) + '</span><a href="mailto:seller@uniqaia.com">seller@uniqaia.com</a></p>'
+    + (ps.ftTag ? '<nav class="uqf-links uqf-ch"><a href="' + L + q + '">' + e(t.macLive) + '</a>' + (/^it/.test(document.documentElement.lang || "it") ? '<a href="' + L + 'private-salon/' + q + '">' + e(t.macSalon) + '</a>' : '') + '<a href="' + L + 'join/' + q + '">' + e(t.sellU) + '</a></nav>' : '')
     + '<nav class="uqf-links"><a href="' + L + 'privacy/">' + e(t.lgPrivacy) + '</a><a href="' + L + 'condizioni/">' + e(t.lgSeller) + '</a><a href="' + L + 'termini/">' + e(t.lgTerms) + '</a><a href="' + L + 'note-legali/">' + e(t.lgNotes) + '</a></nav>'
     + '<p class="uqf-note">' + e(t.lgCookies) + '</p></div>';
 }

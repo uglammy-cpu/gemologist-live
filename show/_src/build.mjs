@@ -71,7 +71,7 @@ const LOC = { it: "it-IT", en: "en-GB", fr: "fr-FR", ar: "ar-AE-u-nu-latn", ru: 
 const tpl = (n) => fs.readFileSync(path.join(HERE, "tpl", n), "utf8");
 const parts = { HEAD: tpl("head.txt"), CSS: tpl("css.txt"), LKJS: tpl("lkjs.txt"), ART: tpl("art.txt"), T: tpl("t.txt"),
   // 28/11: testi del Private Salon (5 lingue) e generatore di QR code (vedi qr.js)
-  SALONT: tpl("salon.txt"), QR: fs.readFileSync(path.join(HERE, "qr.js"), "utf8"),
+  SALONT: tpl("salon.txt"), ACAD: JSON.stringify(JSON.parse(tpl("academy.txt"))), QR: fs.readFileSync(path.join(HERE, "qr.js"), "utf8"),
   // 28/11: colori, caratteri e Google Fonts della home, per le pagine del Private Salon (stesso design system)
   VTOK: tpl("vetrina.html").match(/:root\{[\s\S]*?\n\}/)[0], VFONT: tpl("vetrina.html").match(/<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com[^>]*>/)[0],
   // 15/11: crescita dell'audience (Remind Me, accesso spettatori, Share, referral), vedi growth.js
@@ -459,7 +459,7 @@ self.addEventListener("fetch", function(e){
   // 15/11: pagina personale dello spettatore (My Saved Lives, promemoria, My Invitations); non indicizzata
   const LOGO = tpl("vetrina.html").match(/<a class="logo"[^>]*>([\s\S]*?)<\/a>/)[1];
   const meDoc = noindex(render(t, "me", {}).replace("<!--LOGO-->", LOGO));
-  write("me/index.html", SALON_ON ? meDoc.replace("var SALON = null;", () => "var SALON = " + JSON.stringify(salonPick(["meT", "meLead", "meOpen", "meWaiting", "meClosed", "wishN"])) + ";") : meDoc);
+  write("me/index.html", SALON_ON ? meDoc.replace("var SALON = null;", () => "var SALON = " + JSON.stringify(salonPick(["meT", "meLead", "meOpen", "meWaiting", "meClosed", "wishN", "myWishT", "myReqT", "myOrdT", "myGiftT", "unavail", "refunded", "reqSt", "reqT", "reqTxt", "reqPh", "reqBtn", "reqSent", "reqDup", "reqWho", "gs"])) + ";") : meDoc);
   const viewer = render(t, "viewer", { tokenParam: "t" });
   // 28/11: in cima al pannello dei gioiellieri i due canali, Dirette pubbliche | The Private Salon (brief del redesign, punto 21)
   const panel = render(t, "panel", { tokenParam: "k" }).replace("<!--SALONNAV-->", SALON_ON ? '<nav class="macro" id="pmacro" aria-label="Canali di vendita" hidden style="margin:0 0 14px"><span class="mac on" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5 21 7.5v9l-5.5-3"/></svg>Dirette pubbliche</span><a class="mac" id="salonLink" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10l-.6 5.2a4.4 4.4 0 0 1-8.8 0z"/><path d="M12 13v7M8.5 21h7"/></svg>The Private Salon</a></nav>' : "");

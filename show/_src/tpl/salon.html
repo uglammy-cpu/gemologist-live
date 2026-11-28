@@ -32,6 +32,10 @@
 .row{display:flex;gap:8px;flex-wrap:wrap}.row input{flex:1 1 220px;min-height:46px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font:inherit;font-size:14px}
 .gl{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .amt{font-family:var(--display);font-size:40px;line-height:1;display:block;margin:6px 0}
+.hl-hero{margin:14px 0 6px;border-radius:22px;background:#F8F2EB center/cover no-repeat;border:1px solid #E6D8C3;min-height:200px;display:flex;align-items:flex-end;overflow:hidden}
+.hl-hero .in{padding:22px 20px}.hl-hero h1{margin:6px 0}.hl-hero p{margin:2px 0;font-size:15px}.hl-hero .eyebrow{font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-edge)}
+.hl-hero.ph{min-height:300px;border:0}.hl-hero.ph .in,.hl-hero.ph h1,.hl-hero.ph .eyebrow{color:#fff}.hl-hero.ph .badge{color:#fff;border-color:rgba(255,255,255,.6)}
+.hl-gift{background:var(--soft);border-radius:18px;padding:20px 18px!important;border-top:0!important;margin:14px 0}
 </style></head>
 <body class="vetrina">
 <header class="topv wrap"><div class="col"><div class="brand"><a class="logo" href="{{BASE}}/live" aria-label="Uniqaia"><!--LOGO--></a></div></div></header>
@@ -192,31 +196,44 @@
     if (v.excluded) s += ". " + m.giftExcl;
     return s + ".";
   }
+  // Hostess Lounge (brief fase 3, parte F): il suo Salon, l'invito da condividere, le conferme, il dono in gioielli, un messaggio al gioielliere
   function host(){
     rpc("host_view", { p_token: P.h }).then(function(v){
       if (!v) { page.innerHTML = head(m.brand, m.brand) + '<p class="note">' + esc(m.invalid) + '</p>'; return; }
       if (!explicit && ST[v.lang] && v.lang !== lang) setLang(v.lang);
-      var top = head(m.hostT, v.name, esc(fill(m.hostLead, { s: v.seller }))) + '<p class="lead"><b>' + esc(when(v.starts_at, v.tz)) + '</b></p>'
-        + '<section><h2>' + esc(m.giftT) + '</h2><p class="lead" style="color:var(--ink)">' + esc(giftText(v)) + '</p><p class="lead" style="font-size:13px">' + esc(m.giftRules) + '</p></section>';
-      if (v.status === "cancelled") { page.innerHTML = top + '<p class="note">' + esc(m.cancelled) + '</p>'; return; }
+      var st = (m.sStat || {})[v.status === "scheduled" && v.after ? "done" : v.status] || "";
+      var top = '<div class="hl-hero" id="hph"><div class="in"><p class="eyebrow">' + esc(m.hostHome) + '</p><h1 dir="auto">' + esc(v.name) + '</h1>'
+        + '<p>' + esc(when(v.starts_at, v.tz)) + '</p><p>' + esc(fill(m.byJeweler, { s: v.seller })) + '</p>' + (st ? '<span class="badge">' + esc(st) + '</span>' : '') + '</div></div>';
+      var rules = '<section><h2>' + esc(m.giftHome) + '</h2><p class="lead" style="color:var(--ink)">' + esc(giftText(v)) + '</p><p class="lead" style="font-size:13px">' + esc(m.giftRules) + '</p></section>';
+      rpc("host_photo", { p_token: P.h }).then(function(d){ var el = $("hph"); if (d && el) { el.style.backgroundImage = "linear-gradient(to top, rgba(22,20,24,.78), rgba(22,20,24,.15) 70%), url(" + d + ")"; el.classList.add("ph"); } }, function(){});
+      if (v.status === "cancelled") { page.innerHTML = top + '<p class="note" style="margin-top:14px">' + esc(m.cancelled) + '</p>'; return; }
       if (!v.accepted) {
-        page.innerHTML = top + '<section><label class="tog"><input type="checkbox" id="sn" checked><span>' + esc(m.showName) + '</span></label>'
+        page.innerHTML = top + '<p class="lead" style="margin-top:14px">' + esc(fill(m.hostLead, { s: v.seller })) + '</p>' + rules + '<section><label class="tog"><input type="checkbox" id="sn" checked><span>' + esc(m.showName) + '</span></label>'
           + '<p class="note">' + esc(m.hostPrivacy) + '</p><button class="btn dark" type="button" id="ok">' + esc(m.hostAccept) + '</button><p class="lead" id="msg" role="status"></p></section>';
         $("ok").addEventListener("click", function(){ this.disabled = true; rpc("host_accept", { p_token: P.h, p_show_name: $("sn").checked }).then(function(){ UQG.toast(m.hostAccepted); host(); }, fail); });
         return;
       }
-      var wa = v.invite_url ? fill(m.waText, { s: v.seller, d: when(v.starts_at, v.tz), u: v.invite_url }) : "";
+      var wa = v.invite_url ? fill(m.waText, { s: v.seller, d: when(v.starts_at, v.tz), u: v.invite_url }) : "", g = v.gift || {};
       page.innerHTML = top
-        + (v.invite_url ? '<section><h2>' + esc(m.inviteLink) + '</h2><div class="row"><input readonly id="iu" value="' + esc(v.invite_url) + '" aria-label="' + esc(m.inviteLink) + '"><button class="btn" type="button" id="cp">' + esc(m.copy) + '</button></div>'
-          + '<div class="acts" style="margin-top:10px"><a class="btn dark" href="https://wa.me/?text=' + encodeURIComponent(wa) + '" target="_blank" rel="noopener">' + esc(m.whatsapp) + '</a><button class="btn" type="button" id="img">' + esc(m.image) + '</button></div>'
+        + (v.invite_url ? '<section><h2>' + esc(m.inviteT) + '</h2><div class="acts"><a class="btn dark" href="https://wa.me/?text=' + encodeURIComponent(wa) + '" target="_blank" rel="noopener">' + esc(m.whatsapp) + '</a>'
+          + (navigator.share ? '<button class="btn" type="button" id="nsh">' + esc(m.inviteT) + '</button>' : '') + '<button class="btn" type="button" id="img">' + esc(m.image) + '</button></div>'
+          + '<div class="row" style="margin-top:12px"><input readonly id="iu" value="' + esc(v.invite_url) + '" aria-label="' + esc(m.inviteLink) + '"><button class="btn" type="button" id="cp">' + esc(m.copy) + '</button></div>'
           + '<div class="qr">' + UQQR.svg(v.invite_url, { margin: 2 }) + '</div><p class="note">' + esc(m.addressNote) + '</p></section>' : '')
         + '<section><h2>' + esc(fill(m.confirmed, { n: v.confirmed })) + (v.max_guests ? esc(fill(m.ofMax, { m: v.max_guests })) : '') + '</h2>'
-        + (v.pending.length ? '<p class="eyebrow">' + esc(m.toApprove) + '</p>' + v.pending.map(function(g){ return '<div class="gl"><span dir="auto">' + esc(g.name || "—") + '</span><span class="acts">'
-            + '<button class="btn sm dark" type="button" data-a="approved" data-u="' + g.user_id + '">' + esc(m.approve) + '</button><button class="btn sm" type="button" data-a="declined" data-u="' + g.user_id + '">' + esc(m.refuse) + '</button></span></div>'; }).join("") : '')
-        + '</section><section><h2>' + esc(m.giftNow) + '</h2>' + (v.after && v.gift ? '<span class="amt">' + esc(money(v.gift.final_cents != null ? v.gift.final_cents : v.gift.gift_cents, v.gift.currency)) + '</span><span class="badge">' + esc(m.gs[v.gift.status] || v.gift.status) + '</span>'
-          : '<p class="lead">' + esc(m.giftAfter) + '</p>') + '<p class="lead" style="font-size:13px;margin-top:10px">' + esc(m.hostPrivacy) + '</p></section><p class="lead" id="msg" role="status"></p>';
+        + (v.pending.length ? '<p class="eyebrow">' + esc(m.toApprove) + '</p>' + v.pending.map(function(x){ return '<div class="gl"><span dir="auto">' + esc(x.name || "—") + '</span><span class="acts">'
+            + '<button class="btn sm dark" type="button" data-a="approved" data-u="' + x.user_id + '">' + esc(m.approve) + '</button><button class="btn sm" type="button" data-a="declined" data-u="' + x.user_id + '">' + esc(m.refuse) + '</button></span></div>'; }).join("") : '')
+        + '</section><section class="hl-gift"><h2>' + esc(m.giftHome) + '</h2>'
+        + (v.after && g.gift_cents != null ? '<span class="amt">' + esc(money(g.final_cents != null ? g.final_cents : g.gift_cents, g.currency)) + '</span><span class="badge">' + esc(m.gs[g.status] || g.status) + '</span>'
+            + (g.expires_at ? '<p class="lead" style="margin-top:8px">' + esc(fill(m.giftExp, { d: when(g.expires_at, v.tz, true) })) + '</p>' : '') + (g.note ? '<p class="lead" dir="auto">' + esc(g.note) + '</p>' : '')
+          : '<p class="lead">' + esc(m.giftAfter) + '</p>')
+        + '<p class="lead" style="color:var(--ink);margin-top:10px">' + esc(giftText(v)) + '</p><p class="lead" style="font-size:13px">' + esc(m.giftHow) + ' ' + esc(m.giftRules) + '</p><p class="lead" style="font-size:13px">' + esc(m.hostPrivacy) + '</p></section>'
+        + '<section><h2>' + esc(m.contactT) + '</h2><form id="hm"><label class="fld"><textarea id="hmb" rows="3" maxlength="1000" placeholder="' + esc(m.contactPh) + '" required></textarea></label>'
+        + '<p class="lead" style="font-size:13px;margin-top:-6px">' + esc(m.contactNote) + '</p><button class="btn" type="submit">' + esc(m.contactSend) + '</button><p class="lead" id="msg" role="status"></p></form></section>';
       if ($("cp")) $("cp").addEventListener("click", function(){ var i = $("iu"); i.select(); var done = function(){ UQG.toast(m.copied); }; if (navigator.clipboard) navigator.clipboard.writeText(i.value).then(done, done); else { try { document.execCommand("copy"); } catch(e){} done(); } });
+      if ($("nsh")) $("nsh").addEventListener("click", function(){ navigator.share({ title: m.brand, text: wa }).catch(function(){}); });
       if ($("img")) $("img").addEventListener("click", function(){ invitationImage(v); });
+      $("hm").addEventListener("submit", function(ev){ ev.preventDefault(); var b = $("hmb").value.trim(); if (!b) return;
+        rpc("host_message", { p_token: P.h, p_body: b }).then(function(){ $("hmb").value = ""; $("msg").textContent = m.contactSent; }, function(){ $("msg").textContent = m.err; }); });
       Array.prototype.forEach.call(page.querySelectorAll("[data-a]"), function(b){ b.addEventListener("click", function(){ b.disabled = true;
         rpc("host_decide", { p_token: P.h, p_user: b.getAttribute("data-u"), p_status: b.getAttribute("data-a") }).then(host, fail); }); });
     }, fail);

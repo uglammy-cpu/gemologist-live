@@ -19,7 +19,7 @@ const DEMO_META = DEMO ? '<meta name="robots" content="noindex,nofollow">' : "";
 // 28/11 · The Private Salon (fase 1, anteprima sul ramo anteprima/private-salon): spento finché Elena non dà l'OK.
 // Con UQ_SALON=1 genera /salon/ (invitate e hostess), /private-salon/ (presentazione), /<slug>/salon/ (seller) e i ganci in home, /join, /me e pannello.
 // Anche acceso, le funzioni del database rispondono «salon off» finché app_config PRIVATE_SALON_ON non è 'true'.
-const SALON_ON = process.env.UQ_SALON === "1";
+const SALON_ON = process.env.UQ_SALON !== "0";   // 28/11 sera: sul ramo d'anteprima acceso; si spegne con UQ_SALON=0
 const DEMO_NOTE = DEMO ? '<p class="demo"><b>Demo</b><span data-t="demoNote">Vetrina dimostrativa: gioiellieri, dirette e prezzi sono esempi. Le dirette vere partono con i gioiellieri selezionati.</span></p>' : "";
 
 const common = {
@@ -72,6 +72,8 @@ const tpl = (n) => fs.readFileSync(path.join(HERE, "tpl", n), "utf8");
 const parts = { HEAD: tpl("head.txt"), CSS: tpl("css.txt"), LKJS: tpl("lkjs.txt"), ART: tpl("art.txt"), T: tpl("t.txt"),
   // 28/11: testi del Private Salon (5 lingue) e generatore di QR code (vedi qr.js)
   SALONT: tpl("salon.txt"), QR: fs.readFileSync(path.join(HERE, "qr.js"), "utf8"),
+  // 28/11: colori, caratteri e Google Fonts della home, per le pagine del Private Salon (stesso design system)
+  VTOK: tpl("vetrina.html").match(/:root\{[\s\S]*?\n\}/)[0], VFONT: tpl("vetrina.html").match(/<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com[^>]*>/)[0],
   // 15/11: crescita dell'audience (Remind Me, accesso spettatori, Share, referral), vedi growth.js
   GROWTH: fs.readFileSync(path.join(HERE, "growth.js"), "utf8"),
   // The Jeweler's Wheel: pop-up di benvenuto della pagina /join (script autonomo, vedi wheel.js)
@@ -135,8 +137,8 @@ const photoByPiece = Object.fromEntries(DATA.photos.map((p) => [p.piece_id, p.da
 const IMG = path.join(ROOT, "show", "img");
 // 8/11, Elena: chi ha l'app (PWA) deve vedere subito le foto nuove. Versione delle foto editoriali (riquadri, pagine, slide):
 // cambia solo quando cambia una di quelle foto; va negli indirizzi (?v=) e nel nome della cache del service worker.
-const IMGV = (() => { const h = crypto.createHash("sha1"); for (const d of ["tiles", "cat", "slides"]) { const dir = path.join(IMG, d); if (!fs.existsSync(dir)) continue; for (const f of fs.readdirSync(dir).sort()) { h.update(d + "/" + f); h.update(fs.readFileSync(path.join(dir, f))); } } return h.digest("hex").slice(0, 8); })();
-const vimgHtml = (html) => html.replace(/(\/img\/(?:tiles|cat|slides)\/[A-Za-z0-9._-]+\.(?:jpg|jpeg|png|webp))(?=["')\s])/g, `$1?v=${IMGV}`);
+const IMGV = (() => { const h = crypto.createHash("sha1"); for (const d of ["tiles", "cat", "slides", "salon"]) { const dir = path.join(IMG, d); if (!fs.existsSync(dir)) continue; for (const f of fs.readdirSync(dir).sort()) { h.update(d + "/" + f); h.update(fs.readFileSync(path.join(dir, f))); } } return h.digest("hex").slice(0, 8); })();
+const vimgHtml = (html) => html.replace(/(\/img\/(?:tiles|cat|slides|salon)\/[A-Za-z0-9._-]+\.(?:jpg|jpeg|png|webp))(?=["')\s])/g, `$1?v=${IMGV}`);
 function writeImage(sub, id, dataUrl) {
   const m = /^data:image\/jpeg;base64,(.+)$/.exec(dataUrl || ""); if (!m) return null;
   fs.mkdirSync(path.join(IMG, sub), { recursive: true });
@@ -151,34 +153,12 @@ const hlFile = {}; for (const h of (DATA.highlights || [])) { if (h.image) { con
 // 28/11 · The Private Salon: solo le chiavi che servono a ogni pagina
 const SALONT = JSON.parse(parts.SALONT);
 const salonPick = (keys) => Object.fromEntries(Object.entries(SALONT).map(([l, m]) => [l, Object.fromEntries(keys.map((k) => [k, m[k]]))]));
-function salonHome(t) {
-  const R = t.site + t.prefix + "/", S = salonPick(["hmT", "hmL", "hmLive", "hmLiveL", "hmLiveCta", "brand", "hmSalonL", "hmSalonCta", "welLine"]);
-  return `<style>.shome{border-top:1px solid var(--line);margin-top:26px;padding-top:22px}.shome h2{font-family:var(--display);font-weight:400;font-size:clamp(28px,5vw,40px);margin:0 0 6px}
-.shome>p{color:var(--muted);margin:0 0 16px;font-size:15px}.shome .g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
-.shome .g2>a{display:block;border:1px solid var(--line);border-radius:20px;padding:20px;text-decoration:none;color:inherit;background:var(--paper)}.shome .g2>a.sal{background:#F8F2EB;border-color:#E6D8C3}
-.shome b{display:block;font-family:var(--display);font-weight:400;font-size:24px;margin:0 0 6px}.shome small{display:block;color:var(--muted);font-size:14.5px;line-height:1.5;margin:0 0 12px}
-.shome .go{font-weight:600;font-size:14px;color:var(--gold-ink)}.wsalon{text-align:center;margin:6px 0 0;font-size:13px}.wsalon a{color:inherit}</style>
-<script>(function(){
-  var S = ${JSON.stringify(S)}, R = ${JSON.stringify(R)};
-  var L = function(){ var l = document.documentElement.lang; return S[l] ? l : "en"; };
-  var esc = function(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]; }); };
-  function draw(){ var l = L(), s = S[l], c = document.getElementById("cta"), x = document.getElementById("salonHome"); if (!c) return;
-    if (!x) { x = document.createElement("section"); x.id = "salonHome"; x.className = "shome"; c.parentNode.insertBefore(x, c); }
-    x.innerHTML = '<h2>' + esc(s.hmT) + '</h2><p>' + esc(s.hmL) + '</p><div class="g2"><a href="#live"><b>' + esc(s.hmLive) + '</b><small>' + esc(s.hmLiveL) + '</small><span class="go">' + esc(s.hmLiveCta) + ' →</span></a>'
-      + '<a class="sal" href="' + R + 'private-salon/?lang=' + l + '"><b>' + esc(s.brand) + '</b><small>' + esc(s.hmSalonL) + '</small><span class="go">' + esc(s.hmSalonCta) + ' →</span></a></div>'; }
-  function wel(){ var w = document.getElementById("welcome"); if (!w || w.hidden || w.querySelector(".wsalon")) return; var f = w.querySelector(".wfoot"); if (!f) return;
-    var p = document.createElement("p"), l = L(); p.className = "wsalon"; p.innerHTML = '<a href="' + R + 'private-salon/?lang=' + l + '">' + esc(S[l].welLine) + ' →</a>'; f.parentNode.insertBefore(p, f.nextSibling); }
-  draw(); new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
-  var w = document.getElementById("welcome"); if (w) new MutationObserver(wel).observe(w, { childList: true, attributes: true, attributeFilter: ["hidden"] }); wel();
-})();</script>`;
-}
-const beforeBodyEnd = (doc, add) => { const i = doc.lastIndexOf("</body>"); return doc.slice(0, i) + add + doc.slice(i); };
 
 function render(t, name, runtime) {
   const cfg = { ...common, SITE: t.site };
   const P = t.prefix; // "" oppure "/show"
   const OG = {
-    vetrina: { title: "Uniqaia · Fine Jewelry & Gemstones · Social Live Shopping", desc: "Dirette di gioiellerie e Commercianti di Pietre Preziose selezionati. Gemmologa in diretta su richiesta. Live shows from selected jewellers and gem dealers. Gemologist live on request.", url: cfg.SITE + P + "/" },
+    vetrina: { title: "Uniqaia · Fine Jewelry & Gemstones · Social Shopping", desc: "Dirette di gioiellerie e Commercianti di Pietre Preziose selezionati. Gemmologa in diretta su richiesta. Live shows from selected jewellers and gem dealers. Gemologist live on request.", url: cfg.SITE + P + "/" },
     join: { title: "Uniqaia · Trasmetti con noi · Go live with us", desc: "La piattaforma di live show per gioiellerie e Commercianti di Pietre Preziose. The live-show platform for jewellers and gem dealers.", url: cfg.SITE + P + "/join/" },
     viewer: { title: "Uniqaia · Live show", desc: "Gioielli e gemme dal vivo. Gemmologa in diretta su richiesta. Jewellery and gems live. Gemologist live on request.", url: "" },
     panel: { title: "Uniqaia · Pannello", desc: "Pannello riservato ai venditori.", url: "" },
@@ -200,6 +180,7 @@ function render(t, name, runtime) {
   // Indirizzi del sito: <prefix>/... al posto di /live/...
   const rep = [
     ['"/live/" + CFG.slug + "/salon/?k="', '"' + P + '/" + CFG.slug + "/salon/?k="'],   // 28/11: pannello → Private Salon
+    ['"/live/private-salon/?lang="', '"' + P + '/private-salon/?lang="'],   // 28/11: i due ambienti
     ['"/live/" + R.slug + "?s="', '"' + P + '/" + R.slug + "/?s="'],   // Raid (viewer.html)
     ['"/live/" + j.slug + "/" + s.slug + (lang', '"' + P + '/" + j.slug + "/" + s.slug + (lang'],
     ['"/live/" + CFG.slug + "/" + s.slug + (lang', '"' + P + '/" + CFG.slug + "/" + s.slug + (lang'],
@@ -400,7 +381,8 @@ function prerenderVetrina(t, html) {
   const tCat = slides[0] ? slugOf(slides[0].title) : "";
   const tCatItems = (tt.trustCats || {})[tCat], trustItems = (tCatItems || [tt.trust[0], tt.trust[1]]).concat(tCatItems || (slides[0] && slides[0].ev) ? [] : [tt.trust[2]]);   // 9/11 (Elena): gemmologa solo nel messaggio generico
   const trust = trustItems.map((x) => `<span><i></i>${H(x)}</span>`).join("");
-  const cta = `<div><b>${H(tt.ctaTitle)}</b><small>${H(tt.ctaText)}</small><small class="coffer">${H(tt.ctaOfferH)}</small><ul class="clist">${tt.ctaOffer.map((x) => `<li>${H(x)}</li>`).join("")}</ul></div><a class="go" id="joinLink" href="${t.site}${P}/join/?lang=${lang}">${H(tt.ctaBtn)}</a>`;
+  const P2 = tt.ps, pic = (n, alt) => `<picture><source type="image/webp" srcset="${t.site}${P}/img/salon/${n}.webp"><img src="${t.site}${P}/img/salon/${n}.jpg" alt="${H(alt)}" loading="lazy" decoding="async"></picture>`;
+  const cta = `<h2>${H(P2.s2T)}</h2><p class="s2sub">${H(P2.s2Sub)}</p><div class="s2g"><article class="s2c"><div class="ph">${pic("live-seller", P2.s2LiveAlt)}</div><div class="b"><span class="ey">Live Shopping</span><b>${H(P2.s2LiveL)}</b><ul>${P2.s2Live.map((x) => `<li>${H(x)}</li>`).join("")}</ul></div></article><article class="s2c"><div class="ph">${pic("ps-seller", P2.s2SalonAlt)}</div><div class="b"><span class="ey">The Private Salon</span><b>${H(P2.s2SalonL)}</b><ul>${P2.s2Salon.map((x) => `<li>${H(x)}</li>`).join("")}</ul></div></article></div><div class="s2end"><span class="z">${H(P2.s2Zero)}</span><span class="o">${H(P2.s2One)}</span><span class="p">${H(P2.s2Pay)}</span><div id="ctaWo"></div><a class="go" id="joinLink" href="${t.site}${P}/join/">${H(tt.sellU)}</a></div>`;
   const dots = slides.slice(0, 12).map((_, i) => `<button type="button" class="${i === 0 ? "on" : ""}" aria-label="${i + 1}"></button>`).join("");
   const agenda = week.length ? `<div class="agenda">${week.map((s) => { const j = jById[s.jeweler_id]; const p = palOf(j.slug); const pc = (piecesByShow[s.id] || [])[0]; const img = coverSrc(t, P, s.id) || (pc && photoFile[pc.id] ? `${t.site}${P}/img/${photoFile[pc.id]}` : ""); const d = new Date(s.scheduled_at); const wd = new Intl.DateTimeFormat(LOC[lang], { weekday: "short", timeZone: "Europe/Rome" }).format(d), dn = new Intl.DateTimeFormat(LOC[lang], { day: "numeric", timeZone: "Europe/Rome" }).format(d), tm = new Intl.DateTimeFormat(LOC[lang], { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Europe/Rome" }).format(d); const bits = [(s.lang || "").toUpperCase(), ...(s.categories || []).filter((c) => Object.hasOwn(HOME.cats, c)).slice(0, 2).map((c) => HOME.cats[c]), s.price_range].filter(Boolean).join(" · "); return `<a class="ag${s.status === "live" ? " live" : ""}" href="${s.status === "live" ? `${t.site}${P}/${j.slug}/?s=${s.id}` : `${t.site}${P}/${j.slug}/${s.slug}/`}"><div class="agd"><small>${H(s.status === "live" ? tt.live : wd)}</small><b>${H(dn)}</b><span>${H(tm)}</span></div><div class="agi" style="--c1:${p[0]};--c2:${p[1]}">${img ? `<img alt="" src="${img}">` : (pc ? (ART[pc.art] || ART.ring) : ART.ring)}</div><div class="agt"><small>${H(bits)}</small><b>${H(s.title)}</b><span>${H(j.name)}${j.city ? " · " + H(j.city) : ""}</span></div></a>`; }).join("")}</div>` : `<div class="empty">${H(tt.noWeek)}</div>`;
   const soon = rows.filter((s) => s.status !== "live" && new Date(s.scheduled_at).getTime() > Date.now() + 7 * 86400000).sort((a, b) => new Date(a.scheduled_at) - new Date(b.scheduled_at)).map(card).join("");
@@ -413,7 +395,7 @@ function prerenderVetrina(t, html) {
     .replace('<div class="tiles" id="tiles"></div>', `<div class="tiles" id="tiles">${tiles}</div>`)
     .replace('<div class="shops" id="shopsRow"></div>', `<div class="shops" id="shopsRow">${shops}</div>`)
     .replace('<div class="trust" id="trust"></div>', `<div class="trust" id="trust">${trust}</div>`)
-    .replace('<div class="cta" id="cta"></div>', `<div class="cta" id="cta">${cta}</div>`)
+    .replace('<section class="s2" id="cta"></section>', `<section class="s2" id="cta">${cta}</section>`)
     .replace('<section id="live">', live ? '<section id="live">' : '<section id="live" hidden>');
 }
 
@@ -468,7 +450,7 @@ self.addEventListener("fetch", function(e){
   if (!vet.includes(CATVAR)) throw new Error("vetrina: manca " + CATVAR);
   const vetFor = (cat) => vet.replace(CATVAR, `var CATPAGES = ${JSON.stringify(CATPAGES)}, PAGECAT = ${JSON.stringify(cat)};`).replace('var IMGV = "";', `var IMGV = ${JSON.stringify(IMGV)};`);
   const home = vimgHtml(prerenderVetrina(t, vetFor("")));
-  write("index.html", SALON_ON ? beforeBodyEnd(home, salonHome(t)) : home);
+  write("index.html", home);
   const joinDoc = render(t, "join", {});
   write("join/index.html", SALON_ON ? joinDoc.replace("var SALON = null,", () => "var SALON = " + JSON.stringify(salonPick(["brand", "hmLive", "jTwoT", "jTwoLiveL", "jTwoSalonL", "jTwoPrice", "jTwoOne", "hmSalonCta", "jChannels", "jChNote"])) + ",") : joinDoc);
   write("wheel-admin/index.html", render(t, "wheel-admin", { tokenParam: "k" }));
@@ -479,12 +461,13 @@ self.addEventListener("fetch", function(e){
   const meDoc = noindex(render(t, "me", {}).replace("<!--LOGO-->", LOGO));
   write("me/index.html", SALON_ON ? meDoc.replace("var SALON = null;", () => "var SALON = " + JSON.stringify(salonPick(["meT", "meLead", "meOpen", "meWaiting", "meClosed", "wishN"])) + ";") : meDoc);
   const viewer = render(t, "viewer", { tokenParam: "t" });
-  const panel = render(t, "panel", { tokenParam: "k" }).replace("<!--SALON-->", SALON_ON ? '<section class="card" id="salonCard" hidden><p class="eyebrow">The Private Salon</p><p class="hint" style="text-align:start">Eventi privati a casa di una hostess, con il tuo campionario: catalogo privato, inviti, wishlist, vendite e dono della hostess. Uniqaia non incassa e non prende commissioni.</p><div class="actions"><a class="btn sm dark" id="salonLink" href="#">Apri il Private Salon →</a></div></section>' : "");
+  // 28/11: in cima al pannello dei gioiellieri i due canali, Dirette pubbliche | The Private Salon (brief del redesign, punto 21)
+  const panel = render(t, "panel", { tokenParam: "k" }).replace("<!--SALONNAV-->", SALON_ON ? '<nav class="macro" id="pmacro" aria-label="Canali di vendita" hidden style="margin:0 0 14px"><span class="mac on" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5 21 7.5v9l-5.5-3"/></svg>Dirette pubbliche</span><a class="mac" id="salonLink" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10l-.6 5.2a4.4 4.4 0 0 1-8.8 0z"/><path d="M12 13v7M8.5 21h7"/></svg>The Private Salon</a></nav>' : "");
   // 28/11 · The Private Salon (solo con UQ_SALON=1): pagine non indicizzate
   const salonSeller = SALON_ON ? noindex(render(t, "salon-seller", { tokenParam: "k" })) : "";
   if (SALON_ON) {
     write("salon/index.html", noindex(render(t, "salon", {}).replace("<!--LOGO-->", LOGO)));
-    write("private-salon/index.html", noindex(render(t, "salon-landing", {}).replace("<!--LOGO-->", LOGO)));
+    write("private-salon/index.html", render(t, "salon-landing", {}).replace("<!--LOGO-->", LOGO));
     write("_salon-seller.html", salonSeller);
   }
   const profile = render(t, "profile", {});
@@ -495,7 +478,7 @@ self.addEventListener("fetch", function(e){
   // Una cartella per ogni venditore noto (indirizzi "veri" con risposta 200); gli altri passano dal 404.html
   for (const s of sellers) { const d = DEMO_SELLERS.includes(s), f = (x) => d ? noindex(x) : x; write(`${s}/index.html`, f(viewer)); write(`${s}/panel/index.html`, f(panel)); write(`${s}/profile/index.html`, f(profile)); if (SALON_ON) write(`${s}/salon/index.html`, salonSeller); }
   // Una pagina per ogni diretta pubblica
-  const urls = [`${t.site}${P}/`, `${t.site}${P}/join/`, ...sellers.filter((s) => !DEMO_SELLERS.includes(s)).map((s) => `${t.site}${P}/${s}/profile/`)];
+  const urls = [`${t.site}${P}/`, `${t.site}${P}/join/`, ...(SALON_ON ? [`${t.site}${P}/private-salon/`] : []), ...sellers.filter((s) => !DEMO_SELLERS.includes(s)).map((s) => `${t.site}${P}/${s}/profile/`)];
   for (const [cat, page] of Object.entries(CATPAGES)) { write(`c/${page}/index.html`, vimgHtml(catPageDoc(t, vetFor(cat), cat, page))); urls.push(`${t.site}${P}/c/${page}/`); }
   let nLanding = 0;
   for (const s of DATA.shows) {
@@ -509,7 +492,7 @@ self.addEventListener("fetch", function(e){
     }
   }
   write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${H(u)}</loc></url>`).join("\n")}\n</urlset>\n`);
-  const RB = SALON_ON ? "Disallow: /salon/\nDisallow: /*/salon/\nDisallow: /private-salon/\n" : "";
+  const RB = SALON_ON ? "Disallow: /salon/\nDisallow: /*/salon/\n" : "";
   if (P === "") write("robots.txt", RB ? (DEMO ? `User-agent: *\nAllow: /\nDisallow: /*/panel/\nDisallow: /wheel-admin/\nDisallow: /admin/\nDisallow: /pay/\nDisallow: /me/\nDisallow: /social/\n${RB}` : `User-agent: *\nAllow: /\nDisallow: /*/panel/\nDisallow: /wheel-admin/\nDisallow: /admin/\nDisallow: /pay/\nDisallow: /me/\nDisallow: /social/\n${RB}Sitemap: ${t.site}/sitemap.xml\n`) : DEMO ? `User-agent: *\nAllow: /\nDisallow: /*/panel/\nDisallow: /wheel-admin/\nDisallow: /admin/\nDisallow: /pay/\nDisallow: /me/\nDisallow: /social/\n` : `User-agent: *\nAllow: /\nDisallow: /*/panel/\nDisallow: /wheel-admin/\nDisallow: /admin/\nDisallow: /pay/\nDisallow: /me/\nDisallow: /social/\nSitemap: ${t.site}/sitemap.xml\n`);
   // Immagini (logo, icona, anteprima, copertine, foto) condivise tra le due versioni
   if (P === "") { fs.cpSync(IMG, path.join(t.out, "img"), { recursive: true }); }

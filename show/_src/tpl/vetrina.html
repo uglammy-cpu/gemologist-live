@@ -305,6 +305,17 @@ input,select,textarea{border-color:var(--edge);background:var(--cream)}
   .wv3 .wcats nav{flex-direction:column;align-items:flex-start;gap:12px}
   .wv3 .wcats a+a::before{content:none}
 }
+/* 28/11 · finestra di benvenuto con le due esperienze, a pari importanza (brief del redesign, punto 11) */
+.wv3 .whero2{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.5fr);gap:clamp(24px,4vw,64px);align-items:center;padding:clamp(22px,4vh,44px) 0}
+.wv3 .whero2 h1{font-size:clamp(34px,3.6vw,54px)}
+.wv3 .wduo{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.wv3 .wcol{display:flex;flex-direction:column;gap:12px;min-width:0}
+.wv3 .wlab{font-size:11.5px;letter-spacing:.2em;font-weight:600;text-transform:uppercase;color:var(--ink)}
+.wv3 .wduo .wcardx{aspect-ratio:3/4;display:block;color:#fff;text-decoration:none}
+.wv3 .wcol .wbtn{justify-content:space-between;padding:14px 20px}
+.wv3 .wsal img{opacity:1}
+@media (max-width:900px){ .wv3 .whero2{grid-template-columns:1fr} .wv3 .wduo .wcardx{aspect-ratio:4/5} }
+@media (max-width:560px){ .wv3 .wduo{grid-template-columns:1fr;gap:26px} }
 
 /* controllo finale: su telefono il carosello sporgeva di 2px per lato (margine -16px su un contenitore da 14px),
    e la pagina scorreva di lato di 2px. Difetto già presente oggi: lo allineo al bordo, nient'altro. */
@@ -329,6 +340,37 @@ input,select,textarea{border-color:var(--edge);background:var(--cream)}
 .brand small .tl1,.brand small .tl2,.wm small .tl1,.wm small .tl2{display:block;overflow:hidden;text-overflow:ellipsis}
 .brand small .tl2,.wm small .tl2{margin-top:2px}
 .tlive{color:var(--red-text);font-weight:600}
+/* 28/11 · brief «The Private Salon – Strategic UX/UI redesign»: due ambienti, Live Shopping e The Private Salon */
+.psb{margin-top:34px;display:grid;grid-template-columns:minmax(0,58fr) minmax(0,42fr);background:var(--cream);border:1px solid var(--line);border-radius:22px;overflow:hidden}
+.psb .ph{position:relative;min-height:360px;background:var(--soft)}
+.psb .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.psb .tx{padding:clamp(26px,4vw,56px);display:flex;flex-direction:column;justify-content:center}
+.psb .ey,.s2 .ey{font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--red-text,var(--red));font-weight:600}
+.psb h2{font-family:var(--serif);font-weight:600;font-size:clamp(36px,4.3vw,60px);line-height:1.02;letter-spacing:-.02em;margin:12px 0 10px}
+.psb .sub{font-family:var(--serif);font-style:italic;font-size:clamp(20px,1.9vw,25px);line-height:1.3;margin:0 0 14px;color:var(--ink)}
+.psb .d{font-size:15.5px;line-height:1.6;color:#3A353C;margin:0 0 24px;max-width:34em}
+.psb .go,.s2 .go{align-self:flex-start;display:inline-flex;align-items:center;gap:12px;background:var(--red);color:#fff;border-radius:999px;padding:14px 24px;font-weight:600;font-size:15px;text-decoration:none;transition:background .2s}
+.psb .go:hover,.s2 .go:hover{background:var(--red-deep)}
+.psb .note{font-size:12.5px;letter-spacing:.04em;color:var(--muted);margin:16px 0 0}
+@media (max-width:719px){.psb{grid-template-columns:1fr;margin-top:28px}.psb .ph{min-height:0;aspect-ratio:4/3}.psb .tx{padding:24px 20px 26px}}
+.s2{margin-top:34px;padding-top:30px;border-top:1px solid var(--line)}
+.s2 h2{font-family:var(--serif);font-weight:600;font-size:clamp(28px,3.2vw,42px);line-height:1.08;letter-spacing:-.015em;margin:0 0 10px}
+.s2 .s2sub{font-size:15.5px;line-height:1.6;color:#3A353C;margin:0 0 22px;max-width:46em}
+.s2 .s2g{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.s2 .s2c{background:var(--cream);border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
+.s2 .s2c .ph{aspect-ratio:4/3;background:var(--soft)}.s2 .s2c .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.s2 .s2c .b{padding:20px 22px 24px}
+.s2 .s2c b{display:block;font-family:var(--serif);font-weight:600;font-size:22px;line-height:1.25;margin:8px 0 12px}
+.s2 ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.s2 li{position:relative;padding-inline-start:18px;font-size:14.5px;line-height:1.5;color:#2E2A31}
+.s2 li::before{content:"";position:absolute;inset-inline-start:2px;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--gold-edge)}
+.s2 .s2end{margin-top:22px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+.s2 .s2end .z{font-family:var(--serif);font-weight:600;font-size:clamp(22px,2.2vw,28px)}
+.s2 .s2end .o{font-size:15px;color:#2E2A31}.s2 .s2end .p{font-size:13.5px;color:var(--muted)}
+.s2 .s2end .go{align-self:center;margin-top:10px}
+.s2 .cwo{margin-top:8px;padding:10px 14px;border-inline-start:3px solid var(--red);background:var(--cream);border-radius:10px;text-align:start}
+.s2 .cwo b{display:block;font-size:15px;font-weight:600;color:var(--ink)}.s2 .cwo small{display:block;font-size:12.5px;line-height:1.5;color:var(--muted);margin-top:4px}
+@media (max-width:719px){.s2 .s2g{grid-template-columns:1fr}}
 /* 7/11, Elena: il pulsante «Candidati» va al centro del box */
 .cta{flex-direction:column;align-items:stretch}
 .cta>div{flex:none;max-width:720px}
@@ -364,11 +406,12 @@ input,select,textarea{border-color:var(--edge);background:var(--cream)}
 </div></header>
 <main class="wrap"><div class="col">
   <div class="search" style="display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:999px;padding:10px 16px;margin-top:14px;color:var(--muted);font-size:15px"><span id="searchIc" style="display:flex"></span><input id="q" type="search" style="flex:1;min-width:0;border:0;background:none;outline:none;color:var(--ink);min-height:0;padding:0"></div>
+  <nav class="macro" id="macro"><a class="mac on" id="macLive" aria-current="page" href="{{BASE}}/live"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5 21 7.5v9l-5.5-3"/></svg><span data-t="macLive"></span></a><a class="mac" id="macSalon" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10l-.6 5.2a4.4 4.4 0 0 1-8.8 0z"/><path d="M12 13v7M8.5 21h7"/></svg><span data-t="macSalon"></span></a></nav>
   <nav class="tabs" id="tabs">
     <button class="tab on" type="button" data-to="live"><i class="livedot"></i><span data-t="tabLive"></span><span class="n" id="nLive" hidden>0</span></button>
     <button class="tab" type="button" data-to="soon" data-t="tabSoon"></button>
     <button class="tab" type="button" data-to="browse" data-t="tabCats"></button>
-    <button class="tabjoin" type="button" id="tabJoin" data-t="jTitle" style="flex:none;align-self:center;margin-inline-start:6px;position:sticky;inset-inline-end:0;z-index:1;box-shadow:-14px 0 12px -4px var(--paper);padding:8px 16px;font-size:14px;font-weight:600;letter-spacing:.02em;color:var(--gold-ink);background:linear-gradient(180deg,var(--gold-hi),var(--gold));border:1px solid var(--gold-edge);border-radius:999px;white-space:nowrap;cursor:pointer"></button>
+    <button class="tabjoin" type="button" id="tabJoin" data-t="sellBtn" style="flex:none;align-self:center;margin-inline-start:6px;position:sticky;inset-inline-end:0;z-index:1;box-shadow:-14px 0 12px -4px var(--paper);padding:8px 16px;font-size:14px;font-weight:600;letter-spacing:.02em;color:var(--gold-ink);background:linear-gradient(180deg,var(--gold-hi),var(--gold));border:1px solid var(--gold-edge);border-radius:999px;white-space:nowrap;cursor:pointer"></button>
   </nav>
   <div class="cats" id="cats"></div>
   <section class="cathero" id="cathero" hidden></section>
@@ -378,9 +421,10 @@ input,select,textarea{border-color:var(--edge);background:var(--cream)}
   <section id="week" class="week"><div class="sh"><h2 data-t="thisWeek"></h2></div><div id="weekBody"></div></section>
   <section id="live"><div class="sh"><h2 data-t="hLive"></h2></div><div class="grid" id="gridLive"></div><div class="empty" id="emptyLive" hidden></div></section>
   <section id="soon"><div class="sh"><h2 data-t="later"></h2></div><div class="grid" id="gridSoon"></div><div class="empty" id="emptySoon" hidden></div></section>
+  <section class="psb" id="psBanner" hidden></section>
   <div class="catjoin" id="catJoin" hidden></div>
   <section id="browse"><div class="sh"><h2 data-t="hCats"></h2></div><div class="tiles" id="tiles"></div><p class="ainote" data-t="aiImages" style="font-size:11px;line-height:1.4;color:#8a8078;margin:6px 0 0"></p></section>
-  <div class="cta" id="cta"></div>
+  <section class="s2" id="cta"></section>
 </div></main>
 <footer class="wrap" id="foot"></footer>
 <div class="install" id="install" hidden><span class="ic"><img src="/show/img/uniqaia-icon-192.png" alt="" width="42" height="42"></span><span class="tx"><b data-t="installT"></b><small id="installS"></small></span><button class="btn sm dark" type="button" id="installGo"></button><button class="no" type="button" id="installX" aria-label="Chiudi">×</button></div>
@@ -413,7 +457,7 @@ input,select,textarea{border-color:var(--edge);background:var(--cream)}
   function subOf(k){ var s = subLive(k); return s ? (s[lang] || s.en || "") : ""; }
   // titolo dell'evento al posto di quello della slide, fino alla stessa data (la categoria resta quella di HOME.slides)
   function titleOf(k){ var s = subLive(k); return (s && s.title) ? (s.title[lang] || s.title.en || "") : ""; }
-  function vimg(u){ return (IMGV && u && !/^data:/.test(u) && u.indexOf("?") < 0 && /\/img\/(tiles|cat|slides)\//.test(u)) ? u + "?v=" + IMGV : u; }
+  function vimg(u){ return (IMGV && u && !/^data:/.test(u) && u.indexOf("?") < 0 && /\/img\/(tiles|cat|slides|salon)\//.test(u)) ? u + "?v=" + IMGV : u; }
   if (PAGECAT) state.cat = PAGECAT;
   function catPageUrl(slug){ return CFG.base + "/live/c/" + CATPAGES[slug] + "/?lang=" + lang; }
   $("searchIc").innerHTML = ICON.search;
@@ -473,7 +517,16 @@ input,select,textarea{border-color:var(--edge);background:var(--cream)}
     $("tag").innerHTML = tagHtml(); $("q").placeholder = t.search; $("meBtn").innerHTML = UQG.icons.user; $("meBtn").title = UQG.t("me"); $("meBtn").setAttribute("aria-label", UQG.t("me")); $("meBtn").href = CFG.base + "/live/me?lang=" + lang; UQG.setLang(lang); $("aboutBtn").textContent = "i"; $("aboutBtn").title = t.about; $("aboutBtn").setAttribute("aria-label", t.about);
     setTrust(); fitTrust();
     Array.prototype.forEach.call(document.querySelectorAll("#langMenu button"), function(b){ b.classList.toggle("on", b.getAttribute("data-lang") === lang); });
-    $("cta").innerHTML = '<div><b>' + esc(t.ctaTitle) + '</b><small>' + esc(t.ctaText) + '</small><small class="coffer">' + esc(t.ctaOfferH) + '</small><ul class="clist">' + t.ctaOffer.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join("") + '</ul><div id="ctaWo"></div></div><a class="go" id="joinLink" href="' + CFG.base + '/live/join?lang=' + lang + '">' + esc(t.ctaBtn) + '</a>';
+    // 28/11: due ambienti, banner del Private Salon (non nelle pagine delle categorie) e «Due modi di vendere» al posto del riquadro per i seller
+    $("macSalon").href = CFG.base + "/live/private-salon/?lang=" + lang; $("macro").setAttribute("aria-label", t.macNav || "");
+    var P2 = t.ps || TT.en.ps, pic = function(n, alt, eager){ return '<picture><source type="image/webp" srcset="' + vimg(CFG.base + "/show/img/salon/" + n + ".webp") + '"><img src="' + vimg(CFG.base + "/show/img/salon/" + n + ".jpg") + '" alt="' + esc(alt) + '"' + (eager ? '' : ' loading="lazy"') + ' decoding="async"></picture>'; };
+    $("psBanner").hidden = !!PAGECAT;
+    $("psBanner").innerHTML = '<div class="ph">' + pic("ps-hero", P2.bnAlt) + '</div><div class="tx"><span class="ey">' + esc(P2.bnEy) + '</span><h2>The Private Salon</h2><p class="sub">' + esc(P2.bnSub) + '</p><p class="d">' + esc(P2.bnTxt) + '</p>'
+      + '<a class="go" href="' + CFG.base + "/live/private-salon/?lang=" + lang + '">' + esc(P2.bnCta) + ' <span aria-hidden="true">→</span></a><p class="note">' + esc(P2.bnNote) + '</p><p class="note" style="font-size:11px;margin-top:8px">' + esc(t.aiImages || "") + '</p></div>';
+    $("cta").innerHTML = '<h2>' + esc(P2.s2T) + '</h2><p class="s2sub">' + esc(P2.s2Sub) + '</p><div class="s2g">'
+      + '<article class="s2c"><div class="ph">' + pic("live-seller", P2.s2LiveAlt) + '</div><div class="b"><span class="ey">Live Shopping</span><b>' + esc(P2.s2LiveL) + '</b><ul>' + P2.s2Live.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join("") + '</ul></div></article>'
+      + '<article class="s2c"><div class="ph">' + pic("ps-seller", P2.s2SalonAlt) + '</div><div class="b"><span class="ey">The Private Salon</span><b>' + esc(P2.s2SalonL) + '</b><ul>' + P2.s2Salon.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join("") + '</ul></div></article></div>'
+      + '<div class="s2end"><span class="z">' + esc(P2.s2Zero) + '</span><span class="o">' + esc(P2.s2One) + '</span><span class="p">' + esc(P2.s2Pay) + '</span><div id="ctaWo"></div><a class="go" id="joinLink" href="' + CFG.base + '/live/join?lang=' + lang + '">' + esc(t.sellU) + '</a><span class="p" style="font-size:11px;margin-top:10px">' + esc(t.aiImages || "") + '</span></div>';
     var jl = $("joinLink"); if (jl) jl.href = CFG.base + "/live/join?lang=" + lang;   // dal 7/11 la sezione dei venditori non c'e' piu'
     renderOffer();
     $("foot").innerHTML = uqFoot(t);   // 7/11, Elena: via «Gioiellerie e gem dealer entrano su invito, dopo verifica.»
@@ -820,14 +873,21 @@ input,select,textarea{border-color:var(--edge);background:var(--cream)}
     var w = $("welcome"), W = t.wel || TT.en.wel, n = WCATS.length, two = function(x){ return (x < 10 ? "0" : "") + x; };
     if (state.wTimer) clearInterval(state.wTimer);
     w.className = "welcome v3";
+    // 28/11: le due esperienze Uniqaia a pari importanza; il carosello delle categorie resta nella card del Live Shopping
+    var P2 = t.ps || TT.en.ps, psu = CFG.base + "/live/private-salon/?lang=" + lang;
     w.innerHTML = '<div class="wv3"><header class="wtop"><div class="wlogo"><span class="logo">' + $("logoTpl").innerHTML + '</span><small>' + tagHtml() + '</small></div>'
       + '<div class="wright"><span class="wnew">' + esc(W.top) + '</span><div class="wlang">' + ["it", "en", "fr", "ar", "ru"].map(function(l){ return '<button type="button" data-l="' + l + '"' + (l === lang ? ' class="on"' : '') + '>' + l.toUpperCase() + '</button>'; }).join("") + '</div></div></header>'
-      + '<section class="whero"><div class="wtxt"><p class="weyebrow">' + esc(W.eyebrow) + '</p><h1><span>' + esc(W.h1a) + '</span><span class="r' + (lang === "it" ? ' big' : '') + '">' + esc(W.h1b) + '</span></h1><p class="wlead">' + esc(W.lead) + '</p>'
-      + '<div class="wbtns"><button type="button" class="wbtn red" id="wGo">' + esc(W.explore) + WICO.arr + '</button><a class="wbtn out" href="' + CFG.base + '/live/join?lang=' + lang + '">' + esc(t.ctaBtn) + WICO.arr + '</a></div><div id="wOffer"></div>'
+      + '<section class="whero2"><div class="wtxt"><p class="weyebrow">' + esc(P2.ftTag || W.eyebrow) + '</p><h1>' + esc(P2.wH) + '</h1><p class="wlead">' + esc(P2.wSub) + '</p>'
+      + '<div class="wbtns"><a class="wbtn out" href="' + CFG.base + '/live/join?lang=' + lang + '">' + esc(t.sellBtn) + WICO.arr + '</a></div><div id="wOffer"></div>'
       + '<div class="wfeat"><div>' + WICO.star + '<span>' + esc(W.f1) + '</span></div><div>' + WICO.chat + '<span>' + esc(W.f2) + '</span></div><div>' + WICO.cart + '<span>' + esc(W.f3) + '</span></div></div></div>'
-      + '<div class="wcardx">' + WCATS.map(function(s, k){ return '<img alt="" src="' + vimg(CFG.base + "/show/img/cat/" + s + ".jpg") + '"' + (k === 0 ? ' class="on"' : '') + '>'; }).join("")
-      + '<div class="wct"><div class="row"><span class="ed">UNIQAIA<br>' + esc(W.edit) + '</span><span class="pill"><i></i>' + esc(W.live) + '</span></div>'
-      + '<div class="row bot"><div><b>' + esc(W.c1) + '</b><em' + (lang === "it" ? ' class="big"' : '') + '>' + esc(W.c2) + '</em><span class="cn" id="wCn">' + esc(tileName(WCATS[0])) + '</span></div><span class="cnt" id="wCnt">01 / ' + two(n) + '</span></div></div></div></section>'
+      + '<div class="wduo"><div class="wcol"><span class="wlab">' + esc(P2.wLiveT) + '</span><div class="wcardx">' + WCATS.map(function(s, k){ return '<img alt="" src="' + vimg(CFG.base + "/show/img/cat/" + s + ".jpg") + '"' + (k === 0 ? ' class="on"' : '') + '>'; }).join("")
+      + '<div class="wct"><div class="row"><span class="ed">UNIQAIA<br>' + esc(W.edit) + '</span><span class="pill"><i></i>' + esc(P2.wLiveEy) + '</span></div>'
+      + '<div class="row bot"><div><b>' + esc(W.c1) + '</b><em' + (lang === "it" ? ' class="big"' : '') + '>' + esc(W.c2) + '</em><span class="cn" id="wCn">' + esc(tileName(WCATS[0])) + '</span></div><span class="cnt" id="wCnt">01 / ' + two(n) + '</span></div></div></div>'
+      + '<button type="button" class="wbtn red" id="wGo">' + esc(P2.wLiveCta) + WICO.arr + '</button></div>'
+      + '<div class="wcol"><span class="wlab">The Private Salon</span><a class="wcardx wsal" href="' + psu + '"><picture><source type="image/webp" srcset="' + vimg(CFG.base + "/show/img/salon/ps-welcome.webp") + '"><img class="on" alt="' + esc(P2.bnAlt) + '" src="' + vimg(CFG.base + "/show/img/salon/ps-welcome.jpg") + '"></picture>'
+      + '<span class="wct"><span class="row"><span class="ed">UNIQAIA<br>THE PRIVATE SALON</span><span class="pill"><i></i>' + esc(P2.wSalEy) + '</span></span>'
+      + '<span class="row bot"><span><b>The Private Salon</b><em>' + esc(P2.wSalL) + '</em></span></span></span></a>'
+      + '<a class="wbtn red" href="' + psu + '">' + esc(P2.wSalCta) + WICO.arr + '</a></div></div></section>'
       + '<footer class="wcats"><span>' + esc(W.cats) + '</span><nav>' + WCATS.map(function(s){ return '<a href="' + catPageUrl(s) + '">' + esc(tileName(s)) + '</a>'; }).join("") + '</nav></footer>'
       + '<p class="wfoot">' + esc(W.foot) + '</p></div>';
     w.hidden = false; document.body.style.overflow = "hidden"; renderOffer();

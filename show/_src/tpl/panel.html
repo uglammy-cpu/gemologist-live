@@ -96,6 +96,7 @@ label input,label select,label textarea{width:100%}
 <main class="wrap"><div class="col">
   <div id="denied" hidden><p class="hint" style="padding:40px 0">Accesso non valido. Controlla il link del pannello.</p></div>
   <div class="panel" id="app" hidden>
+    <!--SALONNAV-->
     <section class="card calcard" id="calCard" hidden>
       <p class="eyebrow">Calendario delle tue dirette</p>
       <h2 id="calTitle" style="font-size:22px"></h2>
@@ -164,7 +165,6 @@ label input,label select,label textarea{width:100%}
       <form id="invForm" style="display:flex;flex-direction:column;gap:8px"><input id="invName" type="text" maxlength="60" placeholder="Nome del cliente" required><div class="row"><input id="invEmail" type="email" placeholder="Email (facoltativa)"><button class="btn dark sm" type="submit">Crea link</button></div></form>
       <div class="list" id="invs"></div>
     </section>
-    <!--SALON-->
     <section class="card admin" id="admin" hidden>
       <p class="eyebrow">Amministrazione · solo gemmologa</p>
       <div class="grid2"><div><h2 style="font-size:20px">Candidature <span class="count" id="appCount" hidden>0</span></h2><div class="list" id="apps" style="margin-top:8px"><p class="hint">Nessuna candidatura.</p></div></div><div><h2 style="font-size:20px">Venditori attivi</h2><div class="list" id="sellers" style="margin-top:8px"></div></div></div>
@@ -1375,7 +1375,7 @@ label input,label select,label textarea{width:100%}
             loadPieces(),
             sb.from("messages").select("*").eq("show_id", state.show.id).order("created_at").limit(300).then(function(m){ (m.data || []).forEach(addMsg); })
           ]).then(function(){ loadPaymentLinks().then(loadRequests); loadSignups(); loadInvites(); loadDeclarations().then(renderPieces); subscribe(); if (state.role === "gemologist") loadAdmin();
-            if ($("salonCard") && state.role !== "gemologist") { $("salonCard").hidden = false; $("salonLink").href = "/live/" + CFG.slug + "/salon/?k=" + CFG.token; } });   // 28/11 · The Private Salon (solo con UQ_SALON=1)
+            if ($("pmacro") && state.role !== "gemologist") { $("pmacro").hidden = false; $("salonLink").href = "/live/" + CFG.slug + "/salon/?k=" + CFG.token; } });   // 28/11 · The Private Salon (solo con UQ_SALON=1)
         });
       });
     });

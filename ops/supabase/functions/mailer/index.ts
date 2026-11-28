@@ -15,7 +15,7 @@
 // Versione 12 (28/11/2026, anteprima del Private Salon, NON pubblicata: serve l'OK di Elena): link personale alla hostess (salon_host),
 // ringraziamento il giorno dopo (salon_thanks) e pezzi salvati dopo 24 ore (salon_wishlist), solo a chi l'ha accettato, con il loro piè di pagina.
 // Francese, russo e arabo da far rivedere a Traduzioni prima della pubblicazione.
-// Versione 13 (28/11/2026, fase 3 del Private Salon, NON pubblicata): richiesta di servizi gemmologici (gem_request) all'amministrazione, con reply-to sul seller.
+// Versione 13 (28/11/2026, fase 3 del Private Salon): richiesta di servizi gemmologici (gem_request) all'amministrazione, con reply-to sul seller; email del Private Salon solo in italiano.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
@@ -275,6 +275,8 @@ Deno.serve(async (req) => {
   const billingMode = (await cfg(["BILLING_MODE"])).BILLING_MODE;
   let sent = 0, held = 0, failed = 0, blocked = 0;
   for (const r of rows ?? []) {
+    // 28/11, Elena: il Private Salon per ora è solo in italiano, anche nelle email (altre lingue dopo Traduzioni)
+    if (String(r.template).startsWith("salon_")) r.lang = "it";
     // mai un link di pagamento se Stripe non è in produzione
     if (r.template === "approved_payment" && billingMode !== "live") { await sb.from("outbox").update({ status: "blocked" }).eq("id", r.id); blocked++; continue; }
     const t = TPL[r.template]?.[r.lang as L] ?? TPL[r.template]?.it ?? TPL[r.template]?.en;

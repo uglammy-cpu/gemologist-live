@@ -55,9 +55,12 @@
   var TT = {{T}}, BT = {{B2BT}}, NAMES = { en:"English", it:"Italiano", fr:"Français", ru:"Русский", ar:"العربية" }, LOC = { en:"en-GB", it:"it-IT", fr:"fr-FR", ru:"ru-RU", ar:"ar" };
   var IMG = "/show/img/salon/";
   var Q = new URLSearchParams(location.search), $ = function(id){ return document.getElementById(id); }, fromClient = Q.get("sh") === "proponi";
+  // 28/11 pomeriggio, Elena: il Private Salon si pubblica solo in italiano (francese, russo, arabo e inglese dopo Traduzioni). Per riaprire le lingue: LANGS_ON = Object.keys(...).
+  var LANGS_ON = ["it"];
   var lang = (Q.get("lang") || "").toLowerCase();
   if (!BT[lang]) { try { lang = localStorage.getItem("vetrina-lang") || ""; } catch(e){} }
   if (!BT[lang]) { var nav = (navigator.language || "en").slice(0, 2).toLowerCase(); lang = BT[nav] ? nav : "en"; }
+  if (LANGS_ON.indexOf(lang) < 0) lang = LANGS_ON[0];
   var esc = function(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]; }); };
   function pic(n, alt, eager){ return '<picture><source type="image/webp" srcset="' + IMG + n + '.webp"><img src="' + IMG + n + '.jpg" alt="' + esc(alt) + '"' + (eager ? '' : ' loading="lazy"') + ' decoding="async"></picture>'; }
   function li(a){ return '<ul>' + a.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join("") + '</ul>'; }
@@ -74,7 +77,7 @@
       (fromClient ? '<p class="fromc">' + esc(b.fromClient) + '</p>' : '')
       + '<div class="phero bhero"><div class="ph">' + pic("ps-seller", b.heroAlt, true) + '</div><div class="tx"><span class="ey">' + esc(b.eyebrow) + '</span><h1 style="font-size:clamp(32px,3.8vw,52px);line-height:1.08">' + esc(b.h1) + '</h1><p class="d">' + esc(b.lead) + '</p>'
       + '<div class="acts"><a class="btn-r" href="#metodo">' + esc(b.ctaMethod) + ' <span aria-hidden="true">↓</span></a><a class="btn-o" href="' + apply + '">' + esc(b.ctaApply) + '</a></div>'
-      + '<div class="langs2" style="margin-top:16px">' + Object.keys(BT).map(function(k){ return '<a href="?lang=' + k + (fromClient ? "&sh=proponi" : "") + '" data-l="' + k + '" class="' + (k === lang ? "on" : "") + '">' + NAMES[k] + '</a>'; }).join("") + '</div></div></div>'
+      + '<div class="langs2" style="margin-top:16px"' + (LANGS_ON.length > 1 ? '' : ' hidden') + '>' + LANGS_ON.map(function(k){ return '<a href="?lang=' + k + (fromClient ? "&sh=proponi" : "") + '" data-l="' + k + '" class="' + (k === lang ? "on" : "") + '">' + NAMES[k] + '</a>'; }).join("") + '</div></div></div>'
       + '<p class="ainote2">' + esc(t.aiImages || "") + '</p>'
       + '<section class="model" id="metodo"><div><span class="ey">' + esc(b.modelT) + '</span><p class="bmsg">' + b.model.map(function(x){ return '<span>' + esc(x) + '</span>'; }).join("") + '</p></div>'
       + '<div class="b2b" style="display:block"><p style="margin:0 0 12px;font-weight:600">' + esc(b.advT) + '</p>' + li(b.adv) + '</div></section>'

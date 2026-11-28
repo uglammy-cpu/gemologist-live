@@ -54,11 +54,13 @@
   var Q = new URLSearchParams(location.search), $ = function(id){ return document.getElementById(id); };
   var P = { i: (Q.get("i") || "").replace(/[^a-f0-9]/g, "").slice(0, 24), h: (Q.get("h") || "").replace(/[^a-f0-9]/g, "").slice(0, 48),
             s: /^[0-9a-f-]{36}$/.test(Q.get("s") || "") ? Q.get("s") : "", p: (Q.get("p") || "").toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 16) };
+  // 28/11 pomeriggio, Elena: il Private Salon si pubblica solo in italiano (francese, russo, arabo e inglese dopo Traduzioni). Per riaprire le lingue: LANGS_ON = Object.keys(...).
+  var LANGS_ON = ["it"];
   var lang = (Q.get("lang") || "").toLowerCase(), explicit = !!ST[lang];
   if (!ST[lang]) { try { lang = localStorage.getItem("vetrina-lang") || ""; } catch(e){} }
   if (!ST[lang]) { var nav = (navigator.language || "en").slice(0, 2).toLowerCase(); lang = ST[nav] ? nav : "en"; }
   var m, t;
-  function setLang(l){ lang = ST[l] ? l : "en"; m = ST[lang]; t = TT[lang] || TT.en; document.documentElement.lang = lang; document.documentElement.dir = lang === "ar" ? "rtl" : "ltr"; $("foot").innerHTML = uqFoot(t); if (window.UQG) UQG.setLang(lang); }
+  function setLang(l){ lang = LANGS_ON.indexOf(l) >= 0 ? l : LANGS_ON[0]; m = ST[lang]; t = TT[lang] || TT.en; document.documentElement.lang = lang; document.documentElement.dir = lang === "ar" ? "rtl" : "ltr"; $("foot").innerHTML = uqFoot(t); if (window.UQG) UQG.setLang(lang); }
   setLang(lang);
   var esc = function(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]; }); };
   function when(iso, tz, short){ try { return new Intl.DateTimeFormat(LOC[lang], short ? { day:"numeric", month:"long", year:"numeric", timeZone: tz || "Europe/Rome" }

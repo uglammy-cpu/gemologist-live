@@ -326,6 +326,7 @@ input,select,textarea{border-color:var(--edge);background:var(--cream)}
 .wv3 .whero2{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.5fr);gap:clamp(24px,4vw,64px);align-items:center;padding:clamp(22px,4vh,44px) 0}
 .wv3 .whero2 h1{font-size:clamp(34px,3.6vw,54px)}
 .wv3 .wduo{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.wv3 .wduo.one{grid-template-columns:minmax(0,1fr);max-width:420px;justify-self:center;width:100%}
 .wv3 .wcol{display:flex;flex-direction:column;gap:12px;min-width:0}
 .wv3 .wlab{font-size:11.5px;letter-spacing:.2em;font-weight:600;text-transform:uppercase;color:var(--ink)}
 .wv3 .wduo .wcardx{aspect-ratio:3/4;display:block;color:#fff;text-decoration:none}
@@ -478,6 +479,9 @@ input,select,textarea{border-color:var(--edge);background:var(--cream)}
   function titleOf(k){ var s = subLive(k); return (s && s.title) ? (s.title[lang] || s.title.en || "") : ""; }
   // 28/11 fase 3: «Una nuova esperienza Uniqaia» sopra il banner del Private Salon; dopo il lancio si spegne mettendo false
   var PS_NEW = true;
+  // 28/11 pomeriggio, Elena: il Private Salon si pubblica solo in italiano; nelle altre lingue la home resta senza Salon (testi già rivisti da Traduzioni)
+  var PS_LANGS = ["it"];
+  function psOn(){ return PS_LANGS.indexOf(lang) >= 0; }
   function vimg(u){ return (IMGV && u && !/^data:/.test(u) && u.indexOf("?") < 0 && /\/img\/(tiles|cat|slides|salon)\//.test(u)) ? u + "?v=" + IMGV : u; }
   if (PAGECAT) state.cat = PAGECAT;
   function catPageUrl(slug){ return CFG.base + "/live/c/" + CATPAGES[slug] + "/?lang=" + lang; }
@@ -541,7 +545,8 @@ input,select,textarea{border-color:var(--edge);background:var(--cream)}
     // 28/11: due ambienti, banner del Private Salon (non nelle pagine delle categorie) e «Due modi di vendere» al posto del riquadro per i seller
     $("macSalon").href = CFG.base + "/live/private-salon/?lang=" + lang; $("macro").setAttribute("aria-label", t.macNav || "");
     var P2 = t.ps || TT.en.ps, pic = function(n, alt, eager){ return '<picture><source type="image/webp" srcset="' + vimg(CFG.base + "/show/img/salon/" + n + ".webp") + '"><img src="' + vimg(CFG.base + "/show/img/salon/" + n + ".jpg") + '" alt="' + esc(alt) + '"' + (eager ? '' : ' loading="lazy"') + ' decoding="async"></picture>'; };
-    $("psBanner").hidden = !!PAGECAT;
+    $("macro").hidden = !psOn(); $("cta").hidden = !psOn();
+    $("psBanner").hidden = !!PAGECAT || !psOn();
     $("psBanner").innerHTML = '<div class="ph">' + pic("ps-hero", P2.bnAlt) + '</div><div class="tx">' + (PS_NEW ? '<span class="ey">' + esc(P2.bnEy) + '</span>' : '') + '<h2>The Private Salon</h2><p class="sub">' + esc(P2.bnSub) + '</p><p class="d">' + esc(P2.bnTxt) + '</p>'
       + '<a class="go" href="' + CFG.base + "/live/private-salon/?lang=" + lang + '">' + esc(P2.bnCta) + ' <span aria-hidden="true">→</span></a><p class="note">' + esc(P2.bnNote) + '</p><p class="note" style="font-size:11px;margin-top:8px">' + esc(t.aiImages || "") + '</p></div>';
     $("cta").innerHTML = '<h2>' + esc(P2.s2T) + '</h2><p class="s2sub">' + esc(P2.s2Sub) + '</p><div class="s2g">'
@@ -898,25 +903,25 @@ input,select,textarea{border-color:var(--edge);background:var(--cream)}
     if (state.wTimer) clearInterval(state.wTimer);
     w.className = "welcome v3";
     // 28/11: le due esperienze Uniqaia a pari importanza; il carosello delle categorie resta nella card del Live Shopping
-    var P2 = t.ps || TT.en.ps, psu = CFG.base + "/live/private-salon/?lang=" + lang;
+    var P2 = t.ps || TT.en.ps, psu = CFG.base + "/live/private-salon/?lang=" + lang, ps = psOn();
     w.innerHTML = '<div class="wv3"><header class="wtop"><div class="wlogo"><span class="logo">' + $("logoTpl").innerHTML + '</span><small>' + tagHtml() + '</small></div>'
       + '<div class="wright"><span class="wnew">' + esc(W.top) + '</span><div class="wlang">' + ["it", "en", "fr", "ar", "ru"].map(function(l){ return '<button type="button" data-l="' + l + '"' + (l === lang ? ' class="on"' : '') + '>' + l.toUpperCase() + '</button>'; }).join("") + '</div></div></header>'
-      + '<section class="whero2"><div class="wtxt"><p class="weyebrow">' + esc(P2.ftTag || W.eyebrow) + '</p><h1>' + esc(P2.wH) + '</h1><p class="wlead">' + esc(P2.wSub) + '</p>' + '<div class="wquick"><a class="wq" href="#" id="wqLive"><img alt="" src="' + vimg(CFG.base + "/show/img/cat/" + WCATS[0] + ".jpg") + '"><span>' + esc(t.macLive) + '</span></a><a class="wq" href="' + psu + '"><img alt="" src="' + vimg(CFG.base + "/show/img/salon/ps-welcome.jpg") + '"><span>' + esc(t.macSalonS) + '</span></a></div>'
+      + '<section class="whero2' + (ps ? '' : ' one') + '"><div class="wtxt"><p class="weyebrow">' + esc(ps ? (P2.ftTag || W.eyebrow) : W.eyebrow) + '</p><h1>' + (ps ? esc(P2.wH) : esc(W.h1a) + ' ' + esc(W.h1b)) + '</h1><p class="wlead">' + esc(ps ? P2.wSub : W.lead) + '</p>' + (ps ? '<div class="wquick"><a class="wq" href="#" id="wqLive"><img alt="" src="' + vimg(CFG.base + "/show/img/cat/" + WCATS[0] + ".jpg") + '"><span>' + esc(t.macLive) + '</span></a><a class="wq" href="' + psu + '"><img alt="" src="' + vimg(CFG.base + "/show/img/salon/ps-welcome.jpg") + '"><span>' + esc(t.macSalonS) + '</span></a></div>' : '')
       + '<div class="wbtns"><a class="wbtn out" href="' + CFG.base + '/live/join?lang=' + lang + '">' + esc(t.sellBtn) + WICO.arr + '</a></div><div id="wOffer"></div>'
       + '<div class="wfeat"><div>' + WICO.star + '<span>' + esc(W.f1) + '</span></div><div>' + WICO.chat + '<span>' + esc(W.f2) + '</span></div><div>' + WICO.cart + '<span>' + esc(W.f3) + '</span></div></div></div>'
-      + '<div class="wduo"><div class="wcol"><span class="wlab">' + esc(P2.wLiveT) + '</span><div class="wcardx">' + WCATS.map(function(s, k){ return '<img alt="" src="' + vimg(CFG.base + "/show/img/cat/" + s + ".jpg") + '"' + (k === 0 ? ' class="on"' : '') + '>'; }).join("")
+      + '<div class="wduo' + (ps ? '' : ' one') + '"><div class="wcol"><span class="wlab">' + esc(P2.wLiveT) + '</span><div class="wcardx">' + WCATS.map(function(s, k){ return '<img alt="" src="' + vimg(CFG.base + "/show/img/cat/" + s + ".jpg") + '"' + (k === 0 ? ' class="on"' : '') + '>'; }).join("")
       + '<div class="wct"><div class="row"><span class="ed">UNIQAIA<br>' + esc(W.edit) + '</span><span class="pill" id="wLivePill">' + wPill() + '</span></div>'
       + '<div class="row bot"><div><b>' + esc(W.c1) + '</b><em' + (lang === "it" ? ' class="big"' : '') + '>' + esc(W.c2) + '</em><span class="cn" id="wCn">' + esc(tileName(WCATS[0])) + '</span></div><span class="cnt" id="wCnt">01 / ' + two(n) + '</span></div></div></div>'
       + '<button type="button" class="wbtn red" id="wGo">' + esc(P2.wLiveCta) + WICO.arr + '</button></div>'
-      + '<div class="wcol"><span class="wlab">The Private Salon</span><a class="wcardx wsal" href="' + psu + '"><picture><source type="image/webp" srcset="' + vimg(CFG.base + "/show/img/salon/ps-welcome.webp") + '"><img class="on" alt="' + esc(P2.bnAlt) + '" src="' + vimg(CFG.base + "/show/img/salon/ps-welcome.jpg") + '"></picture>'
+      + (ps ? '<div class="wcol"><span class="wlab">The Private Salon</span><a class="wcardx wsal" href="' + psu + '"><picture><source type="image/webp" srcset="' + vimg(CFG.base + "/show/img/salon/ps-welcome.webp") + '"><img class="on" alt="' + esc(P2.bnAlt) + '" src="' + vimg(CFG.base + "/show/img/salon/ps-welcome.jpg") + '"></picture>'
       + '<span class="wct"><span class="row"><span class="ed">UNIQAIA<br>THE PRIVATE SALON</span><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10l-.6 5.2a4.4 4.4 0 0 1-8.8 0z"/><path d="M12 13v7M8.5 21h7"/></svg>' + esc(P2.wSalEy) + '</span></span>'
       + '<span class="row bot"><span><b>The Private Salon</b><em>' + esc(P2.wSalL) + '</em></span></span></span></a>'
-      + '<a class="wbtn red" href="' + psu + '">' + esc(P2.wSalCta) + WICO.arr + '</a></div></div></section>'
+      + '<a class="wbtn red" href="' + psu + '">' + esc(P2.wSalCta) + WICO.arr + '</a></div>' : '') + '</div></section>'
       + '<footer class="wcats"><span>' + esc(W.cats) + '</span><nav>' + WCATS.map(function(s){ return '<a href="' + catPageUrl(s) + '">' + esc(tileName(s)) + '</a>'; }).join("") + '</nav></footer>'
       + '<p class="wfoot">' + esc(W.foot) + '</p></div>';
     w.hidden = false; document.body.style.overflow = "hidden"; renderOffer();
     $("wGo").addEventListener("click", closeWelcome);
-    $("wqLive").addEventListener("click", function(e){ e.preventDefault(); closeWelcome(); });
+    if ($("wqLive")) $("wqLive").addEventListener("click", function(e){ e.preventDefault(); closeWelcome(); });
     Array.prototype.forEach.call(w.querySelectorAll(".wlang button"), function(b){ b.addEventListener("click", function(){ lang = b.getAttribute("data-l"); try { localStorage.setItem("vetrina-lang", lang); } catch(e){} renderAll(); renderWelcome(); }); });
     var imgs = w.querySelectorAll(".wcardx img"), k = 0;
     state.wTimer = setInterval(function(){ if (w.hidden){ clearInterval(state.wTimer); return; } imgs[k].classList.remove("on"); k = (k + 1) % n; imgs[k].classList.add("on"); $("wCnt").textContent = two(k + 1) + " / " + two(n); $("wCn").textContent = tileName(WCATS[k]); }, 3800);

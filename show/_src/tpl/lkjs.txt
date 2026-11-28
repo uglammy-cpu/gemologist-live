@@ -81,10 +81,10 @@ function lkAttachRemote(room, tiles, LK){
 // Nome, cognome e indirizzo della titolare stanno solo nelle Note legali (/note-legali/). Stile: .uqf in css.txt.
 function uqFoot(t){
   var e = function(x){ return String(x == null ? "" : x).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }, L = "https://uniqaia.com/";
-  // 28/11 (brief del redesign, punto 26): denominazione «Fine Jewelry & Gemstones Social Shopping» e i due canali, prima dei link legali
+  // 28/11: il link al Private Salon solo in italiano (Elena, pubblicazione del 28/11). 28/11 (brief del redesign, punto 26): denominazione «Fine Jewelry & Gemstones Social Shopping» e i due canali, prima dei link legali
   var ps = t.ps || {}, q = t.lang ? "?lang=" + t.lang : "";
   return '<div class="uqf"><p class="uqf-id"><span class="uqf-brand">UNIQAIA</span>' + (ps.ftTag ? '<span class="uqf-tag">' + e(ps.ftTag) + '</span>' : '') + '<span>' + e(t.footVat) + '</span><a href="mailto:seller@uniqaia.com">seller@uniqaia.com</a></p>'
-    + (ps.ftTag ? '<nav class="uqf-links uqf-ch"><a href="' + L + q + '">' + e(t.macLive) + '</a><a href="' + L + 'private-salon/' + q + '">' + e(t.macSalon) + '</a><a href="' + L + 'join/' + q + '">' + e(t.sellU) + '</a></nav>' : '')
+    + (ps.ftTag ? '<nav class="uqf-links uqf-ch"><a href="' + L + q + '">' + e(t.macLive) + '</a>' + (/^it/.test(document.documentElement.lang || "it") ? '<a href="' + L + 'private-salon/' + q + '">' + e(t.macSalon) + '</a>' : '') + '<a href="' + L + 'join/' + q + '">' + e(t.sellU) + '</a></nav>' : '')
     + '<nav class="uqf-links"><a href="' + L + 'privacy/">' + e(t.lgPrivacy) + '</a><a href="' + L + 'condizioni/">' + e(t.lgSeller) + '</a><a href="' + L + 'termini/">' + e(t.lgTerms) + '</a><a href="' + L + 'note-legali/">' + e(t.lgNotes) + '</a></nav>'
     + '<p class="uqf-note">' + e(t.lgCookies) + '</p></div>';
 }

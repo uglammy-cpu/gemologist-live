@@ -128,7 +128,7 @@ body{font-family:var(--body)}
   var ME = null, LIST = null, PIECES = [], COLLS = [], view = (location.hash || "#home").slice(1), cur = null, SALF = "all", CSEG = "all", PER = 90, STF = null;
   var STATI = { draft:"Bozza", scheduled:"In programma", done:"Concluso", cancelled:"Annullato" };
   var GIFT = { pending:"Provvisorio", to_verify:"Da verificare", confirmed:"Confermato", available:"Disponibile", redeemed:"Usato", cancelled:"Annullato", expired:"Scaduto" };
-  var LANGS = { en:"Inglese", it:"Italiano", fr:"Francese", ru:"Russo", ar:"Arabo" };
+  var LANGS = { it:"Italiano" };   // 28/11: per ora inviti e collezioni solo in italiano (Elena); le altre lingue dopo Traduzioni
   var KINDS = { private:"Consulenza privata", salon:"Assistenza gemmologica durante un Private Salon", technical:"Presentazione tecnica della collezione", live:"Supporto durante una diretta", hosting:"Conduzione professionale", onsite:"Presenza di persona (su preventivo)" };
   var DECL = "Dichiaro che organizzo questo evento sotto la mia responsabilità: scelgo io la hostess e valuto la sicurezza del luogo; trasporto e custodisco il campionario con una copertura assicurativa adeguata; le descrizioni dei pezzi sono vere e complete; incasso, fatturo, consegno e gestisco garanzie, resi e il recesso secondo le norme sulle vendite fuori dai locali commerciali; il dono della hostess lo pago io, solo in gioielli. Uniqaia fornisce gli strumenti digitali e non verifica la mia assicurazione.";
   var ACAD = {{ACAD}};

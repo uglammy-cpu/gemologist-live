@@ -66,9 +66,12 @@ html,body.vetrina{background:var(--paper);color:var(--ink)}
   var TT = {{T}}, ST = {{SALONT}}, NAMES = { en:"English", it:"Italiano", fr:"Français", ru:"Русский", ar:"العربية" };
   var IMG = "/show/img/salon/", B2B = "";
   var Q = new URLSearchParams(location.search), $ = function(id){ return document.getElementById(id); };
+  // 28/11 pomeriggio, Elena: il Private Salon si pubblica solo in italiano (francese, russo, arabo e inglese dopo Traduzioni). Per riaprire le lingue: LANGS_ON = Object.keys(...).
+  var LANGS_ON = ["it"];
   var lang = (Q.get("lang") || "").toLowerCase();
   if (!ST[lang]) { try { lang = localStorage.getItem("vetrina-lang") || ""; } catch(e){} }
   if (!ST[lang]) { var nav = (navigator.language || "en").slice(0, 2).toLowerCase(); lang = ST[nav] ? nav : "en"; }
+  if (LANGS_ON.indexOf(lang) < 0) lang = LANGS_ON[0];
   var esc = function(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]; }); };
   function pic(n, alt, eager){ return '<picture><source type="image/webp" srcset="' + IMG + n + '.webp"><img src="' + IMG + n + '.jpg" alt="' + esc(alt) + '"' + (eager ? '' : ' loading="lazy"') + ' decoding="async"></picture>'; }
   function li(a){ return '<ul>' + a.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join("") + '</ul>'; }
@@ -80,7 +83,7 @@ html,body.vetrina{background:var(--paper);color:var(--ink)}
     $("macLive").href = ROOT + "?lang=" + lang; $("macLiveT").textContent = t.macLive || "Live Shopping"; $("macro").setAttribute("aria-label", t.macNav || ""); $("macSalon").href = location.pathname + "?lang=" + lang;
     $("page").innerHTML =
       '<div class="phero"><div class="ph">' + pic("ps-hero", m.heroAlt, true) + '</div><div class="tx"><span class="ey">' + esc(P2.bnEy) + '</span><h1>The Private Salon</h1><p class="sub">' + esc(m.heroT) + '</p><p class="d">' + esc(m.heroTxt) + '</p>'
-      + '<div class="langs2">' + Object.keys(ST).map(function(k){ return '<a href="?lang=' + k + '" data-l="' + k + '" class="' + (k === lang ? "on" : "") + '">' + NAMES[k] + '</a>'; }).join("") + '</div></div></div>'
+      + (LANGS_ON.length > 1 ? '<div class="langs2">' : '<div class="langs2" hidden>') + LANGS_ON.map(function(k){ return '<a href="?lang=' + k + '" data-l="' + k + '" class="' + (k === lang ? "on" : "") + '">' + NAMES[k] + '</a>'; }).join("") + '</div></div></div>'
       + '<p class="ainote2">' + esc(t.aiImages || "") + '</p>'
       + '<div class="paths"><div id="invited"><h3>' + esc(m.invitedT) + '</h3><p>' + esc(m.invitedL) + '</p><div class="lk push"><input id="lnk" placeholder="' + esc(m.invitedHelp) + '" aria-label="' + esc(m.invitedHelp) + '"><button class="btn-o" type="button" id="go">' + esc(m.invitedCta) + '</button></div><p id="bad" role="status" style="margin:8px 0 0"></p></div>'
       + '<div id="propose"><h3>' + esc(m.proT) + '</h3><p>' + esc(m.proL) + '</p><div class="push"><button class="btn-r" type="button" id="pro">' + esc(m.proCta) + ' <span aria-hidden="true">→</span></button>'

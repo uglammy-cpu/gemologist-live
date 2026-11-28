@@ -287,7 +287,7 @@
     (function(el, tt){ if (!el) return; var s = tt.tagSocial || ["Social ", "Live", " Shopping"]; el.textContent = ""; var a = document.createElement("span"); a.className = "tl1"; a.textContent = tt.tagLine || tt.tag; var b = document.createElement("span"); b.className = "tl2"; b.appendChild(document.createTextNode(s[0])); var r = document.createElement("b"); r.className = "tlive"; r.textContent = s[1]; b.appendChild(r); b.appendChild(document.createTextNode(s[2])); el.appendChild(a); el.appendChild(b); })($("tag"), t); $("foot").innerHTML = uqFoot(t); var dn = document.querySelector(".demo span"); if (dn && t.demoNote) dn.textContent = t.demoNote;
     Array.prototype.forEach.call(document.querySelectorAll("#langMenu button"), function(b){ b.classList.toggle("on", b.getAttribute("data-lang") === lang); });
     collect();
-    $("page").innerHTML = '<span class="eyebrow">' + esc(t.jEyebrow) + '</span><h1>' + esc(SALON ? (t.sellU || t.jTitle) : t.jTitle) + '</h1><p class="lead">' + esc(t.jLead) + '</p>' + salonBlock() +
+    $("page").innerHTML = '<span class="eyebrow">' + esc(t.jEyebrow) + '</span><h1>' + esc(SALON && lang === "it" ? (t.sellU || t.jTitle) : t.jTitle) + '</h1><p class="lead">' + esc(t.jLead) + '</p>' + salonBlock() +
       '<div id="uqaSlot" data-figura="libera" style="display:contents"></div>' +
       '<p class="aidisc" style="font-size:12px;line-height:1.4;color:#8a8078;margin:4px 0 16px">' + esc(t.aiGemma || "") + '</p>' +
       '<h3>' + esc(t.jWhatH) + '</h3>' + li(t.jWhat) + '<h3>' + esc(t.jWhoH) + '</h3>' + li(t.jWho) +
@@ -541,11 +541,12 @@
     }).catch(function(e){ show((e && e.message && !/HTTP|upload/.test(e.message)) ? e.message : j("errGeneric")); });
   }
   // 28/11 · The Private Salon (solo con SALON): «Due modi di vendere. Una piattaforma.» e scelta dei canali nel modulo
-  function salonBlock(){ if (!SALON) return ""; var s = SALON[lang] || SALON.en;
+  function salonBlock(){ if (!SALON || lang !== "it") return "";   // 28/11: Private Salon solo in italiano
+  var s = SALON[lang] || SALON.en;
     return '<section class="jtwo" id="salon"><h3>' + esc(s.jTwoT) + '</h3><div class="jtwo2"><div><b>' + esc(s.hmLive) + '</b><p>' + esc(s.jTwoLiveL) + '</p></div>'
       + '<div class="sal"><b>' + esc(s.brand) + '</b><p>' + esc(s.jTwoSalonL) + '</p><a href="' + SROOT + 'private-salon/?lang=' + lang + '">' + esc(s.hmSalonCta) + ' →</a></div></div>'
       + '<p class="jtwop">' + esc(s.jTwoPrice) + '</p><p class="jtwoo">' + esc(s.jTwoOne) + '</p></section>'; }
-  function chHtml(){ if (!SALON) return ""; var s = SALON[lang] || SALON.en; if (!ST.ch) ST.ch = ["live"];
+  function chHtml(){ if (!SALON || lang !== "it") return ""; var s = SALON[lang] || SALON.en; if (!ST.ch) ST.ch = ["live"];
     return '<fieldset class="full chips" id="jCh"><legend>' + esc(s.jChannels) + ' *</legend>' + [["live", s.hmLive], ["salon", s.brand]].map(function(c){ var on = ST.ch.indexOf(c[0]) >= 0;
       return '<button type="button" class="chip' + (on ? " on" : "") + '" aria-pressed="' + on + '" data-ch="' + c[0] + '">' + esc(c[1]) + '</button>'; }).join("")
       + '<p class="jchn">' + esc(s.jChNote) + '</p></fieldset>'; }

@@ -95,7 +95,7 @@
         + '<div class="note" id="delBox" hidden><p style="margin:0 0 12px">' + esc(m.delAsk) + '</p><div class="acts"><button class="btn danger" type="button" id="delYes">' + esc(m.delYes) + '</button><button class="btn" type="button" id="delNo">' + esc(m.delNo) + '</button></div></div>'
         + '<p class="lead" id="msg" role="status"></p>';
       // 28/11 · My Jewelry Salon (brief fase 3, parte G): Salon, gioielli salvati, ordini registrati, doni da hostess, richieste di un nuovo Salon
-      if (SALON) UQG.rpc("salon_my").then(function(d){ var s = SALON[lang] || SALON.en, box = $("mySalon"), l = (d && d.salons) || []; if (!box || !l.length) return;
+      if (SALON) UQG.rpc("salon_my").then(function(d){ var s = SALON.it, box = $("mySalon"), l = (d && d.salons) || [];   // solo in italiano, come il Private Salon if (!box || !l.length) return;
         var mon = function(c, cur){ try { return new Intl.NumberFormat(lang, { style:"currency", currency: cur || "EUR", maximumFractionDigits: c % 100 ? 2 : 0 }).format(c / 100); } catch(e){ return (c / 100) + " " + (cur || ""); } };
         var row = function(main, sub, side, href){ return '<div class="sl2"><div class="t">' + (href ? '<a href="' + href + '">' : '<span>') + '<b dir="auto">' + esc(main) + '</b><small dir="auto">' + esc(sub) + '</small>' + (href ? '</a>' : '</span>') + '</div>' + (side ? '<span class="salst" style="font-size:12.5px;color:var(--muted);white-space:nowrap">' + esc(side) + '</span>' : '') + '</div>'; };
         var h = '<h2>' + esc(s.meT) + '</h2><p class="lead">' + esc(s.meLead) + '</p>' + l.map(function(x){

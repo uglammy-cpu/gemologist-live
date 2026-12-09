@@ -6,6 +6,4 @@ Disallow: /admin/
 Disallow: /pay/
 Disallow: /me/
 Disallow: /social/
-Disallow: /salon/
-Disallow: /*/salon/
 Sitemap: https://uniqaia.com/sitemap.xml

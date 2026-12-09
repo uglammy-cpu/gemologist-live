@@ -1,6 +1,4 @@
-<!doctype html><html lang="{{LANG}}"><head>{{HEAD}}<title>{{NAME}}</title><style>{{CSS}}.myh{font-size:15px;font-weight:600;margin:18px 0 4px}
-.sl2{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}.sl2 .t{flex:1;min-width:0}.sl2 .t b{display:block;font-weight:500}.sl2 .t small{display:block;color:var(--muted);font-size:13px}.sl2 a{color:inherit;text-decoration:none}
-</style><style>
+<!doctype html><html lang="{{LANG}}"><head>{{HEAD}}<title>{{NAME}}</title><style>{{CSS}}</style><style>
 /* 15/11 · pagina personale dello spettatore: My Saved Lives, promemoria, My Invitations (brief di Elena) */
 .me h1{font-family:var(--display);font-weight:400;font-size:34px;margin:18px 0 4px}.me .who{color:var(--muted);font-size:14px;margin:0 0 22px;word-break:break-all}
 .me section{border-top:1px solid var(--line);padding:20px 0}.me h2{font-family:var(--display);font-weight:400;font-size:24px;margin:0 0 10px}
@@ -28,7 +26,6 @@
 (function(){
   var CFG = {"url":"{{URL}}","key":"{{KEY}}","base":"{{BASE}}","lang":"{{LANG}}"};
   var ROOT = "{{BASE}}/live";   // radice del sito, con la barra finale
-  var SALON = null;   // 28/11 · The Private Salon: «My Jewelry Salon»; build.mjs lo riempie solo con UQ_SALON=1
   var TT = {{T}};
   // Testi del Legal (LEG-015, sezione D): My Invitations senza premi, conferma della cancellazione. Francese, russo e arabo da rivedere a Traduzioni.
   var ME = {
@@ -86,7 +83,6 @@
       page.innerHTML = '<h1>' + esc(m.title) + '</h1><p class="who">' + esc(p.email || "") + '</p>' + (offMsg ? '<p class="note">' + esc(offMsg) + '</p>' : '')
         + '<section><h2>' + esc(m.saved) + '</h2>' + (rows || '<p class="lead">' + esc(m.empty) + '</p><p><a class="btn" href="' + ROOT + '?lang=' + lang + '">' + esc(m.browse) + '</a></p>')
         + '<p style="margin-top:16px"><label class="tog"><input type="checkbox" id="rem"' + (p.reminders ? " checked" : "") + '><span>' + esc(m.rem) + '</span></label></p></section>'
-        + '<section id="mySalon" hidden></section>'
         // My Invitations: solo il numero, nessun premio né classifica (LEG-015, sezione D)
         + '<section><h2>' + esc(m.inv) + '</h2><p class="lead">' + esc(m.invT) + '</p><span class="me-lbl">' + esc(m.yourLink) + '</span><div class="inv"><input readonly id="invUrl" aria-label="' + esc(m.yourLink) + '" value="' + esc(inv) + '"><button class="btn" type="button" id="cp">' + esc(m.copy) + '</button><span id="shr"></span></div>'
         + '<p class="lead" style="font-size:13px;margin-top:8px">' + esc(m.yourCode.replace("{c}", p.ref_code || "")) + '</p>'
@@ -94,30 +90,6 @@
         + '<section class="acts"><button class="btn" type="button" id="out">' + esc(m.signout) + '</button><button class="btn danger" type="button" id="del">' + esc(m.del) + '</button></section>'
         + '<div class="note" id="delBox" hidden><p style="margin:0 0 12px">' + esc(m.delAsk) + '</p><div class="acts"><button class="btn danger" type="button" id="delYes">' + esc(m.delYes) + '</button><button class="btn" type="button" id="delNo">' + esc(m.delNo) + '</button></div></div>'
         + '<p class="lead" id="msg" role="status"></p>';
-      // 28/11 · My Jewelry Salon (brief fase 3, parte G): Salon, gioielli salvati, ordini registrati, doni da hostess, richieste di un nuovo Salon
-      if (SALON) UQG.rpc("salon_my").then(function(d){ var s = SALON.it, box = $("mySalon"), l = (d && d.salons) || [];   // solo in italiano, come il Private Salon if (!box || !l.length) return;
-        var mon = function(c, cur){ try { return new Intl.NumberFormat(lang, { style:"currency", currency: cur || "EUR", maximumFractionDigits: c % 100 ? 2 : 0 }).format(c / 100); } catch(e){ return (c / 100) + " " + (cur || ""); } };
-        var row = function(main, sub, side, href){ return '<div class="sl2"><div class="t">' + (href ? '<a href="' + href + '">' : '<span>') + '<b dir="auto">' + esc(main) + '</b><small dir="auto">' + esc(sub) + '</small>' + (href ? '</a>' : '</span>') + '</div>' + (side ? '<span class="salst" style="font-size:12.5px;color:var(--muted);white-space:nowrap">' + esc(side) + '</span>' : '') + '</div>'; };
-        var h = '<h2>' + esc(s.meT) + '</h2><p class="lead">' + esc(s.meLead) + '</p>' + l.map(function(x){
-          var ok = x.status === "approved" && x.open, lab = ok ? s.meOpen : (x.status === "pending" && x.open ? s.meWaiting : s.meClosed);
-          return '<div class="sl"><div class="d"><small>' + esc(fmt(x.starts_at, { weekday:"short" })) + '</small><b>' + esc(fmt(x.starts_at, { day:"numeric" })) + '</b></div><div class="t">'
-            + (ok ? '<a href="' + ROOT + 'salon/?s=' + esc(x.id) + '&lang=' + lang + '">' : '<span>') + '<b dir="auto">' + esc(x.name) + '</b><small>' + esc(fmt(x.starts_at, { month:"long" })) + ' · ' + esc(x.seller || "")
-            + (x.wishes ? ' · ' + esc(s.wishN.replace("{n}", x.wishes)) : '') + '</small>' + (ok ? '</a>' : '</span>') + '</div><span class="salst" style="font-size:12.5px;color:var(--muted);white-space:nowrap">' + esc(lab) + '</span></div>'; }).join("");
-        if (d.wishlist.length) h += '<h3 class="myh">♥ ' + esc(s.myWishT) + '</h3>' + d.wishlist.map(function(w){ var ok = w.open && w.available;
-          return row(w.name, w.seller + " · " + mon(w.price_cents, w.currency), w.available ? "" : s.unavail, ok ? ROOT + 'salon/?s=' + esc(w.salon_id) + '&p=' + encodeURIComponent(w.code) + '&lang=' + lang : ""); }).join("");
-        if (d.orders.length) h += '<h3 class="myh">' + esc(s.myOrdT) + '</h3>' + d.orders.map(function(o){ return row(o.piece || o.seller, o.seller + " · " + fmt(o.sold_at, { day:"numeric", month:"long", year:"numeric" }), mon(o.amount_cents, o.currency) + (o.refunded ? " · " + s.refunded : ""), ""); }).join("");
-        if (d.gifts.length) h += '<h3 class="myh">' + esc(s.myGiftT) + '</h3>' + d.gifts.map(function(g){ var x = g.gift || {};
-          return row(g.salon, g.seller, x.gift_cents != null ? mon(x.final_cents != null ? x.final_cents : x.gift_cents, x.currency) + " · " + ((s.gs || {})[x.status] || "") : ((s.gs || {})[x.status] || ""), ""); }).join("");
-        if (d.requests.length) h += '<h3 class="myh">' + esc(s.myReqT) + '</h3>' + d.requests.map(function(r){ return row(r.seller, fmt(r.created_at, { day:"numeric", month:"long" }), (s.reqSt || {})[r.status] || r.status, ""); }).join("");
-        var mine = l.filter(function(x){ return x.status === "approved"; }), seen = {}; mine = mine.filter(function(x){ if (seen[x.seller]) return false; seen[x.seller] = 1; return true; });
-        if (mine.length) h += '<div class="note" style="margin-top:16px"><b style="display:block;font-size:16px;margin-bottom:4px">' + esc(s.reqT) + '</b><p style="margin:0 0 10px">' + esc(s.reqTxt) + '</p>'
-          + (mine.length > 1 ? '<label style="display:block;font-size:13px;margin-bottom:8px">' + esc(s.reqWho) + ' <select id="rqs">' + mine.map(function(x){ return '<option value="' + esc(x.id) + '">' + esc(x.seller) + '</option>'; }).join("") + '</select></label>' : '<input type="hidden" id="rqs" value="' + esc(mine[0].id) + '">')
-          + '<textarea id="rqn" rows="2" maxlength="500" placeholder="' + esc(s.reqPh) + '" style="width:100%;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;font-size:14px"></textarea>'
-          + '<div class="acts" style="margin-top:8px"><button class="btn dark" type="button" id="rqb">' + esc(s.reqBtn) + '</button></div><p class="lead" id="rqm" role="status" style="margin:6px 0 0"></p></div>';
-        box.innerHTML = h; box.hidden = false;
-        if ($("rqb")) $("rqb").addEventListener("click", function(){ $("rqb").disabled = true;
-          UQG.rpc("salon_request_new", { p_salon: $("rqs").value, p_note: $("rqn").value }).then(function(){ $("rqm").textContent = s.reqSent; $("rqn").value = ""; }, function(e){ $("rqb").disabled = false; $("rqm").textContent = /already/.test((e && e.message) || "") ? s.reqDup : m.err; }); });
-      }, function(){});
       Array.prototype.forEach.call(page.querySelectorAll(".rm"), function(b){ b.addEventListener("click", function(){ b.disabled = true; UQG.rpc("save_life", { p_kind: b.getAttribute("data-k"), p_id: b.getAttribute("data-id"), p_on: false }).then(render, function(){ b.disabled = false; $("msg").textContent = m.err; }); }); });
       Array.prototype.forEach.call(page.querySelectorAll("[data-r]"), function(c){ c.addEventListener("change", function(){
         var row = c.closest(".rr"), a = row.querySelector('[data-r="24"]'), b = row.querySelector('[data-r="15"]');

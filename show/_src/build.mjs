@@ -16,10 +16,6 @@ const ROOT = path.resolve(HERE, "..", "..");         // radice del repository
 // Al lancio con i gioiellieri veri: mettere DEMO = false (toglie noindex, riapre robots.txt e nasconde la riga in fondo alle pagine).
 const DEMO = false;   // spenta il 9/11/2026 (Elena, LEG-005 punto 16): niente più riga «Vetrina dimostrativa», sito indicizzabile
 const DEMO_META = DEMO ? '<meta name="robots" content="noindex,nofollow">' : "";
-// 28/11 · The Private Salon (fase 1, anteprima sul ramo anteprima/private-salon): spento finché Elena non dà l'OK.
-// Con UQ_SALON=1 genera /salon/ (invitate e hostess), /private-salon/ (presentazione), /<slug>/salon/ (seller) e i ganci in home, /join, /me e pannello.
-// Anche acceso, le funzioni del database rispondono «salon off» finché app_config PRIVATE_SALON_ON non è 'true'.
-const SALON_ON = process.env.UQ_SALON !== "0";   // 28/11 sera: sul ramo d'anteprima acceso; si spegne con UQ_SALON=0
 const DEMO_NOTE = DEMO ? '<p class="demo"><b>Demo</b><span data-t="demoNote">Vetrina dimostrativa: gioiellieri, dirette e prezzi sono esempi. Le dirette vere partono con i gioiellieri selezionati.</span></p>' : "";
 
 const common = {
@@ -70,11 +66,6 @@ const LOC = { it: "it-IT", en: "en-GB", fr: "fr-FR", ar: "ar-AE-u-nu-latn", ru: 
 
 const tpl = (n) => fs.readFileSync(path.join(HERE, "tpl", n), "utf8");
 const parts = { HEAD: tpl("head.txt"), CSS: tpl("css.txt"), LKJS: tpl("lkjs.txt"), ART: tpl("art.txt"), T: tpl("t.txt"),
-  // 28/11: testi del Private Salon (5 lingue) e generatore di QR code (vedi qr.js)
-  SALONT: tpl("salon.txt"), ACAD: JSON.stringify(JSON.parse(tpl("academy.txt"))), B2BT: JSON.stringify(JSON.parse(tpl("b2b.txt"))),
-  LANDCSS: tpl("salon-landing.html").split("{{VTOK}}\n")[1].split("</style></head>")[0], QR: fs.readFileSync(path.join(HERE, "qr.js"), "utf8"),
-  // 28/11: colori, caratteri e Google Fonts della home, per le pagine del Private Salon (stesso design system)
-  VTOK: tpl("vetrina.html").match(/:root\{[\s\S]*?\n\}/)[0], VFONT: tpl("vetrina.html").match(/<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com[^>]*>/)[0],
   // 15/11: crescita dell'audience (Remind Me, accesso spettatori, Share, referral), vedi growth.js
   GROWTH: fs.readFileSync(path.join(HERE, "growth.js"), "utf8"),
   // The Jeweler's Wheel: pop-up di benvenuto della pagina /join (script autonomo, vedi wheel.js)
@@ -138,8 +129,8 @@ const photoByPiece = Object.fromEntries(DATA.photos.map((p) => [p.piece_id, p.da
 const IMG = path.join(ROOT, "show", "img");
 // 8/11, Elena: chi ha l'app (PWA) deve vedere subito le foto nuove. Versione delle foto editoriali (riquadri, pagine, slide):
 // cambia solo quando cambia una di quelle foto; va negli indirizzi (?v=) e nel nome della cache del service worker.
-const IMGV = (() => { const h = crypto.createHash("sha1"); for (const d of ["tiles", "cat", "slides", "salon"]) { const dir = path.join(IMG, d); if (!fs.existsSync(dir)) continue; for (const f of fs.readdirSync(dir).sort()) { h.update(d + "/" + f); h.update(fs.readFileSync(path.join(dir, f))); } } return h.digest("hex").slice(0, 8); })();
-const vimgHtml = (html) => html.replace(/(\/img\/(?:tiles|cat|slides|salon)\/[A-Za-z0-9._-]+\.(?:jpg|jpeg|png|webp))(?=["')\s])/g, `$1?v=${IMGV}`);
+const IMGV = (() => { const h = crypto.createHash("sha1"); for (const d of ["tiles", "cat", "slides"]) { const dir = path.join(IMG, d); if (!fs.existsSync(dir)) continue; for (const f of fs.readdirSync(dir).sort()) { h.update(d + "/" + f); h.update(fs.readFileSync(path.join(dir, f))); } } return h.digest("hex").slice(0, 8); })();
+const vimgHtml = (html) => html.replace(/(\/img\/(?:tiles|cat|slides)\/[A-Za-z0-9._-]+\.(?:jpg|jpeg|png|webp))(?=["')\s])/g, `$1?v=${IMGV}`);
 function writeImage(sub, id, dataUrl) {
   const m = /^data:image\/jpeg;base64,(.+)$/.exec(dataUrl || ""); if (!m) return null;
   fs.mkdirSync(path.join(IMG, sub), { recursive: true });
@@ -151,23 +142,15 @@ function coverSrc(t, P, id) { return coverFile[id] ? `${t.site}${P}/img/${coverF
 const photoFile = {}; for (const [id, d] of Object.entries(photoByPiece)) { const f = writeImage("pieces", id, d); if (f) photoFile[id] = f; }
 const hlFile = {}; for (const h of (DATA.highlights || [])) { if (h.image) { const f = writeImage("slides", h.id, h.image); if (f) hlFile[h.id] = f; } }
 
-// 28/11 · The Private Salon: solo le chiavi che servono a ogni pagina
-const SALONT = JSON.parse(parts.SALONT);
-const salonPick = (keys) => Object.fromEntries(Object.entries(SALONT).map(([l, m]) => [l, Object.fromEntries(keys.map((k) => [k, m[k]]))]));
-
 function render(t, name, runtime) {
   const cfg = { ...common, SITE: t.site };
   const P = t.prefix; // "" oppure "/show"
   const OG = {
-    vetrina: { title: "Uniqaia · Fine Jewelry & Gemstones · Social Shopping", desc: "Dirette di gioiellerie e Commercianti di Pietre Preziose selezionati. Gemmologa in diretta su richiesta. Live shows from selected jewellers and gem dealers. Gemologist live on request.", url: cfg.SITE + P + "/" },
+    vetrina: { title: "Uniqaia · Fine Jewelry & Gemstones · Social Live Shopping", desc: "Dirette di gioiellerie e Commercianti di Pietre Preziose selezionati. Gemmologa in diretta su richiesta. Live shows from selected jewellers and gem dealers. Gemologist live on request.", url: cfg.SITE + P + "/" },
     join: { title: "Uniqaia · Trasmetti con noi · Go live with us", desc: "La piattaforma di live show per gioiellerie e Commercianti di Pietre Preziose. The live-show platform for jewellers and gem dealers.", url: cfg.SITE + P + "/join/" },
     viewer: { title: "Uniqaia · Live show", desc: "Gioielli e gemme dal vivo. Gemmologa in diretta su richiesta. Jewellery and gems live. Gemologist live on request.", url: "" },
     panel: { title: "Uniqaia · Pannello", desc: "Pannello riservato ai venditori.", url: "" },
     me: { title: "Uniqaia · My account", desc: "Your saved lives, reminders and invitations on Uniqaia.", url: "" },
-    salon: { title: "Uniqaia · The Private Salon", desc: "A private jewelry evening, by invitation.", url: "" },
-    "salon-landing": { title: "Uniqaia · The Private Salon", desc: "Your home. Your friends. Extraordinary jewelry. La tua casa. Le tue amiche. Gioielli straordinari.", url: cfg.SITE + P + "/private-salon/" },
-    "salon-b2b": { title: "Uniqaia · The Private Salon for Jewelers", desc: "Le tue clienti di oggi. Le tue nuove clienti di domani. Your clients today. Your new clients tomorrow. Private Salon, simulatore e Academy per i gioiellieri.", url: cfg.SITE + P + "/private-salon/for-jewelers/" },
-    "salon-seller": { title: "Uniqaia · Private Salon", desc: "Riservato ai venditori.", url: "" },
     profile: { title: "Uniqaia · Scheda del venditore", desc: "Gioielleria o Commerciante di Pietre Preziose selezionato su Uniqaia: specialità, dirette in programma, come acquistare.", url: "" },
   };
   let b = tpl(name + ".html");
@@ -181,8 +164,6 @@ function render(t, name, runtime) {
   b = b.split("var CFG = {").join('var Q = new URLSearchParams(location.search), SLUG = (location.pathname.match(/^' + esc(P) + '\\/([a-z0-9-]{2,40})(?:\\/|$)/) || [])[1] || "";\n  var CFG = {');
   // Indirizzi del sito: <prefix>/... al posto di /live/...
   const rep = [
-    ['"/live/" + CFG.slug + "/salon/?k="', '"' + P + '/" + CFG.slug + "/salon/?k="'],   // 28/11: pannello → Private Salon
-    ['"/live/private-salon/?lang="', '"' + P + '/private-salon/?lang="'],   // 28/11: i due ambienti
     ['"/live/" + R.slug + "?s="', '"' + P + '/" + R.slug + "/?s="'],   // Raid (viewer.html)
     ['"/live/" + j.slug + "/" + s.slug + (lang', '"' + P + '/" + j.slug + "/" + s.slug + (lang'],
     ['"/live/" + CFG.slug + "/" + s.slug + (lang', '"' + P + '/" + CFG.slug + "/" + s.slug + (lang'],
@@ -212,7 +193,6 @@ function render(t, name, runtime) {
     ['"/live/" + sl)', '"' + P + '/" + sl + "/")'],
     ["' · /live/' + esc(j.slug)", "' · " + P + "/' + esc(j.slug) + '/'"],
     ["/live/join?lang=", P + "/join/?lang="],
-    ["/live/private-salon/for-jewelers/?lang=", P + "/private-salon/for-jewelers/?lang="],   // 28/11: pagina dei gioiellieri
     ['{{BASE}}/live/join"', "{{BASE}}" + P + '/join/"'],
     ['{{BASE}}/live/me"', "{{BASE}}" + P + '/me/"'],
     ['"/live/me?lang="', '"' + P + '/me/?lang="'],
@@ -384,8 +364,7 @@ function prerenderVetrina(t, html) {
   const tCat = slides[0] ? slugOf(slides[0].title) : "";
   const tCatItems = (tt.trustCats || {})[tCat], trustItems = (tCatItems || [tt.trust[0], tt.trust[1]]).concat(tCatItems || (slides[0] && slides[0].ev) ? [] : [tt.trust[2]]);   // 9/11 (Elena): gemmologa solo nel messaggio generico
   const trust = trustItems.map((x) => `<span><i></i>${H(x)}</span>`).join("");
-  const P2 = tt.ps, pic = (n, alt) => `<picture><source type="image/webp" srcset="${t.site}${P}/img/salon/${n}.webp"><img src="${t.site}${P}/img/salon/${n}.jpg" alt="${H(alt)}" loading="lazy" decoding="async"></picture>`;
-  const cta = `<h2>${H(P2.s2T)}</h2><p class="s2sub">${H(P2.s2Sub)}</p><div class="s2g"><article class="s2c"><div class="ph">${pic("live-seller", P2.s2LiveAlt)}</div><div class="b"><span class="ey">Live Shopping</span><b>${H(P2.s2LiveL)}</b><ul>${P2.s2Live.map((x) => `<li>${H(x)}</li>`).join("")}</ul></div></article><article class="s2c"><div class="ph">${pic("ps-seller", P2.s2SalonAlt)}</div><div class="b"><span class="ey">The Private Salon</span><b>${H(P2.s2SalonL)}</b><ul>${P2.s2Salon.map((x) => `<li>${H(x)}</li>`).join("")}</ul></div></article></div><div class="s2end"><span class="z">${H(P2.s2Zero)}</span><span class="o">${H(P2.s2One)}</span><span class="p">${H(P2.s2Pay)}</span><div id="ctaWo"></div><a class="go" id="joinLink" href="${t.site}${P}/join/">${H(tt.sellU)}</a></div>`;
+  const cta = `<div><b>${H(tt.ctaTitle)}</b><small>${H(tt.ctaText)}</small><small class="coffer">${H(tt.ctaOfferH)}</small><ul class="clist">${tt.ctaOffer.map((x) => `<li>${H(x)}</li>`).join("")}</ul></div><a class="go" id="joinLink" href="${t.site}${P}/join/?lang=${lang}">${H(tt.ctaBtn)}</a>`;
   const dots = slides.slice(0, 12).map((_, i) => `<button type="button" class="${i === 0 ? "on" : ""}" aria-label="${i + 1}"></button>`).join("");
   const agenda = week.length ? `<div class="agenda">${week.map((s) => { const j = jById[s.jeweler_id]; const p = palOf(j.slug); const pc = (piecesByShow[s.id] || [])[0]; const img = coverSrc(t, P, s.id) || (pc && photoFile[pc.id] ? `${t.site}${P}/img/${photoFile[pc.id]}` : ""); const d = new Date(s.scheduled_at); const wd = new Intl.DateTimeFormat(LOC[lang], { weekday: "short", timeZone: "Europe/Rome" }).format(d), dn = new Intl.DateTimeFormat(LOC[lang], { day: "numeric", timeZone: "Europe/Rome" }).format(d), tm = new Intl.DateTimeFormat(LOC[lang], { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Europe/Rome" }).format(d); const bits = [(s.lang || "").toUpperCase(), ...(s.categories || []).filter((c) => Object.hasOwn(HOME.cats, c)).slice(0, 2).map((c) => HOME.cats[c]), s.price_range].filter(Boolean).join(" · "); return `<a class="ag${s.status === "live" ? " live" : ""}" href="${s.status === "live" ? `${t.site}${P}/${j.slug}/?s=${s.id}` : `${t.site}${P}/${j.slug}/${s.slug}/`}"><div class="agd"><small>${H(s.status === "live" ? tt.live : wd)}</small><b>${H(dn)}</b><span>${H(tm)}</span></div><div class="agi" style="--c1:${p[0]};--c2:${p[1]}">${img ? `<img alt="" src="${img}">` : (pc ? (ART[pc.art] || ART.ring) : ART.ring)}</div><div class="agt"><small>${H(bits)}</small><b>${H(s.title)}</b><span>${H(j.name)}${j.city ? " · " + H(j.city) : ""}</span></div></a>`; }).join("")}</div>` : `<div class="empty">${H(tt.noWeek)}</div>`;
   const soon = rows.filter((s) => s.status !== "live" && new Date(s.scheduled_at).getTime() > Date.now() + 7 * 86400000).sort((a, b) => new Date(a.scheduled_at) - new Date(b.scheduled_at)).map(card).join("");
@@ -400,7 +379,7 @@ function prerenderVetrina(t, html) {
     .replace('<div class="tiles" id="tiles"></div>', `<div class="tiles" id="tiles">${tiles}</div>`)
     .replace('<div class="shops" id="shopsRow"></div>', `<div class="shops" id="shopsRow">${shops}</div>`)
     .replace('<div class="trust" id="trust"></div>', `<div class="trust" id="trust">${trust}</div>`)
-    .replace('<section class="s2" id="cta"></section>', `<section class="s2" id="cta">${cta}</section>`)
+    .replace('<div class="cta" id="cta"></div>', `<div class="cta" id="cta">${cta}</div>`)
     .replace('<section id="live">', live ? '<section id="live">' : '<section id="live" hidden>');
 }
 
@@ -454,37 +433,24 @@ self.addEventListener("fetch", function(e){
   const vet = render(t, "vetrina", {});
   if (!vet.includes(CATVAR)) throw new Error("vetrina: manca " + CATVAR);
   const vetFor = (cat) => vet.replace(CATVAR, `var CATPAGES = ${JSON.stringify(CATPAGES)}, PAGECAT = ${JSON.stringify(cat)};`).replace('var IMGV = "";', `var IMGV = ${JSON.stringify(IMGV)};`);
-  const home = vimgHtml(prerenderVetrina(t, vetFor("")));
-  write("index.html", home);
-  const joinDoc = render(t, "join", {});
-  write("join/index.html", SALON_ON ? joinDoc.replace("var SALON = null,", () => "var SALON = " + JSON.stringify(salonPick(["brand", "hmLive", "jTwoT", "jTwoLiveL", "jTwoSalonL", "jTwoPrice", "jTwoOne", "hmSalonCta", "jChannels", "jChNote"])) + ",") : joinDoc);
+  write("index.html", vimgHtml(prerenderVetrina(t, vetFor(""))));
+  write("join/index.html", render(t, "join", {}));
   write("wheel-admin/index.html", render(t, "wheel-admin", { tokenParam: "k" }));
   write("admin/index.html", render(t, "seller-admin", { tokenParam: "k" }));
   write("pay/index.html", render(t, "pay", {}));
   // 15/11: pagina personale dello spettatore (My Saved Lives, promemoria, My Invitations); non indicizzata
-  const LOGO = tpl("vetrina.html").match(/<a class="logo"[^>]*>([\s\S]*?)<\/a>/)[1];
-  const meDoc = noindex(render(t, "me", {}).replace("<!--LOGO-->", LOGO));
-  write("me/index.html", SALON_ON ? meDoc.replace("var SALON = null;", () => "var SALON = " + JSON.stringify(salonPick(["meT", "meLead", "meOpen", "meWaiting", "meClosed", "wishN", "myWishT", "myReqT", "myOrdT", "myGiftT", "unavail", "refunded", "reqSt", "reqT", "reqTxt", "reqPh", "reqBtn", "reqSent", "reqDup", "reqWho", "gs"])) + ";") : meDoc);
+  write("me/index.html", noindex(render(t, "me", {}).replace("<!--LOGO-->", tpl("vetrina.html").match(/<a class="logo"[^>]*>([\s\S]*?)<\/a>/)[1])));
   const viewer = render(t, "viewer", { tokenParam: "t" });
-  // 28/11: in cima al pannello dei gioiellieri i due canali, Dirette pubbliche | The Private Salon (brief del redesign, punto 21)
-  const panel = render(t, "panel", { tokenParam: "k" }).replace("<!--SALONNAV-->", SALON_ON ? '<nav class="macro" id="pmacro" aria-label="Canali di vendita" hidden style="margin:0 0 14px"><span class="mac on" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5 21 7.5v9l-5.5-3"/></svg>Dirette pubbliche</span><a class="mac" id="salonLink" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10l-.6 5.2a4.4 4.4 0 0 1-8.8 0z"/><path d="M12 13v7M8.5 21h7"/></svg>The Private Salon</a></nav>' : "");
-  // 28/11 · The Private Salon (solo con UQ_SALON=1): pagine non indicizzate
-  const salonSeller = SALON_ON ? noindex(render(t, "salon-seller", { tokenParam: "k" })) : "";
-  if (SALON_ON) {
-    write("salon/index.html", noindex(render(t, "salon", {}).replace("<!--LOGO-->", LOGO)));
-    write("private-salon/index.html", render(t, "salon-landing", {}).replace("<!--LOGO-->", LOGO));
-    write("private-salon/for-jewelers/index.html", render(t, "salon-b2b", {}).replace("<!--LOGO-->", LOGO));
-    write("_salon-seller.html", salonSeller);
-  }
+  const panel = render(t, "panel", { tokenParam: "k" });
   const profile = render(t, "profile", {});
   write("_viewer.html", viewer);
   write("_panel.html", panel);
   write("_profile.html", profile);
   write("_landing.html", landingFallback(t));
   // Una cartella per ogni venditore noto (indirizzi "veri" con risposta 200); gli altri passano dal 404.html
-  for (const s of sellers) { const d = DEMO_SELLERS.includes(s), f = (x) => d ? noindex(x) : x; write(`${s}/index.html`, f(viewer)); write(`${s}/panel/index.html`, f(panel)); write(`${s}/profile/index.html`, f(profile)); if (SALON_ON) write(`${s}/salon/index.html`, salonSeller); }
+  for (const s of sellers) { const d = DEMO_SELLERS.includes(s), f = (x) => d ? noindex(x) : x; write(`${s}/index.html`, f(viewer)); write(`${s}/panel/index.html`, f(panel)); write(`${s}/profile/index.html`, f(profile)); }
   // Una pagina per ogni diretta pubblica
-  const urls = [`${t.site}${P}/`, `${t.site}${P}/join/`, ...(SALON_ON ? [`${t.site}${P}/private-salon/`, `${t.site}${P}/private-salon/for-jewelers/`] : []), ...sellers.filter((s) => !DEMO_SELLERS.includes(s)).map((s) => `${t.site}${P}/${s}/profile/`)];
+  const urls = [`${t.site}${P}/`, `${t.site}${P}/join/`, ...sellers.filter((s) => !DEMO_SELLERS.includes(s)).map((s) => `${t.site}${P}/${s}/profile/`)];
   for (const [cat, page] of Object.entries(CATPAGES)) { write(`c/${page}/index.html`, vimgHtml(catPageDoc(t, vetFor(cat), cat, page))); urls.push(`${t.site}${P}/c/${page}/`); }
   let nLanding = 0;
   for (const s of DATA.shows) {
@@ -498,8 +464,7 @@ self.addEventListener("fetch", function(e){
     }
   }
   write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${H(u)}</loc></url>`).join("\n")}\n</urlset>\n`);
-  const RB = SALON_ON ? "Disallow: /salon/\nDisallow: /*/salon/\n" : "";
-  if (P === "") write("robots.txt", RB ? (DEMO ? `User-agent: *\nAllow: /\nDisallow: /*/panel/\nDisallow: /wheel-admin/\nDisallow: /admin/\nDisallow: /pay/\nDisallow: /me/\nDisallow: /social/\n${RB}` : `User-agent: *\nAllow: /\nDisallow: /*/panel/\nDisallow: /wheel-admin/\nDisallow: /admin/\nDisallow: /pay/\nDisallow: /me/\nDisallow: /social/\n${RB}Sitemap: ${t.site}/sitemap.xml\n`) : DEMO ? `User-agent: *\nAllow: /\nDisallow: /*/panel/\nDisallow: /wheel-admin/\nDisallow: /admin/\nDisallow: /pay/\nDisallow: /me/\nDisallow: /social/\n` : `User-agent: *\nAllow: /\nDisallow: /*/panel/\nDisallow: /wheel-admin/\nDisallow: /admin/\nDisallow: /pay/\nDisallow: /me/\nDisallow: /social/\nSitemap: ${t.site}/sitemap.xml\n`);
+  if (P === "") write("robots.txt", DEMO ? `User-agent: *\nAllow: /\nDisallow: /*/panel/\nDisallow: /wheel-admin/\nDisallow: /admin/\nDisallow: /pay/\nDisallow: /me/\nDisallow: /social/\n` : `User-agent: *\nAllow: /\nDisallow: /*/panel/\nDisallow: /wheel-admin/\nDisallow: /admin/\nDisallow: /pay/\nDisallow: /me/\nDisallow: /social/\nSitemap: ${t.site}/sitemap.xml\n`);
   // Immagini (logo, icona, anteprima, copertine, foto) condivise tra le due versioni
   if (P === "") { fs.cpSync(IMG, path.join(t.out, "img"), { recursive: true }); }
   // 404.html: instrada <prefix>/<slug>, /panel, /profile e <prefix>/<slug>/<diretta> verso le pagine giuste
@@ -508,8 +473,9 @@ self.addEventListener("fetch", function(e){
 <body><script>
 (function(){
   var m = location.pathname.match(/^${esc(P)}\\/([a-z0-9-]{2,40})(?:\\/([a-z0-9-]{2,60}))?\\/?$/);
-  if (!m || m[1] === "join" || m[1] === "img" || m[1] === "pay" || m[1] === "admin" || m[1] === "wheel-admin" || m[1] === "me"${SALON_ON ? ' || m[1] === "salon" || m[1] === "private-salon"' : ""}) return;
-  var f = !m[2] ? "${P}/_viewer.html" : (m[2] === "panel" ? "${P}/_panel.html" : (m[2] === "profile" ? "${P}/_profile.html" : ${SALON_ON ? `(m[2] === "salon" ? "${P}/_salon-seller.html" : "${P}/_landing.html")` : `"${P}/_landing.html"`}));
+  if (m && (m[1] === "private-salon" || m[1] === "salon")) { location.replace("${P}/"); return; }   // 9/12 (Elena): Private Salon tolto, i vecchi link portano alla home
+  if (!m || m[1] === "join" || m[1] === "img" || m[1] === "pay" || m[1] === "admin" || m[1] === "wheel-admin" || m[1] === "me") return;
+  var f = !m[2] ? "${P}/_viewer.html" : (m[2] === "panel" ? "${P}/_panel.html" : (m[2] === "profile" ? "${P}/_profile.html" : "${P}/_landing.html"));
   fetch(f, { cache: "no-store" }).then(function(r){ return r.text(); }).then(function(h){ document.open(); document.write(h); document.close(); });
 })();
 </script><p><b>Pagina non trovata · Page not found</b><br><a href="${P}/">Vai alla vetrina · Go to the showcase</a></p></body></html>
